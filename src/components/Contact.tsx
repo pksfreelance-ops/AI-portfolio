@@ -1,0 +1,326 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import confetti from 'canvas-confetti';
+import { personalInfo } from '../data';
+import { getIcon } from '../utils/icons';
+
+export const Contact: React.FC = () => {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    subject: 'AI Agent & Automation Project',
+    message: '',
+  });
+
+  const [copied, setCopied] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const validate = () => {
+    const errs: Record<string, string> = {};
+    if (!formData.name.trim()) errs.name = 'Full name is required';
+    if (!formData.email.trim()) {
+      errs.email = 'Email address is required';
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      errs.email = 'Please enter a valid email address';
+    }
+    if (!formData.message.trim() || formData.message.length < 10) {
+      errs.message = 'Please provide a brief message (at least 10 characters)';
+    }
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText(personalInfo.email);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    setLoading(true);
+
+    // Simulate sending / Formspree preparation
+    setTimeout(() => {
+      setLoading(false);
+      setSubmitted(true);
+
+      // Trigger Confetti Burst
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#7C3AED', '#22D3EE', '#3B82F6', '#10B981'],
+      });
+    }, 1200);
+  };
+
+  return (
+    <section id="contact" className="py-24 px-4 sm:px-6 lg:px-12 relative max-w-7xl mx-auto">
+      {/* Section Header */}
+      <div className="mb-16">
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          className="flex items-center gap-2 text-xs font-mono tracking-widest text-purple-400 uppercase mb-3"
+        >
+          <span className="w-6 h-[1px] bg-purple-500" />
+          <span>08 — CONTACT &amp; COLLABORATION</span>
+        </motion.div>
+        <motion.h2
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="font-display font-extrabold text-3xl sm:text-5xl md:text-6xl text-white tracking-tight"
+        >
+          Initiate Your <span className="text-gradient">Next Project</span>
+        </motion.h2>
+        <p className="text-slate-400 text-sm sm:text-base mt-3 max-w-2xl">
+          Have an automation requirement or need a modern web application? Send a direct message below.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        {/* Left Column: Direct Inquiries & Details */}
+        <div className="lg:col-span-5 flex flex-col justify-between space-y-8">
+          {/* Email Action Card */}
+          <div className="glass-panel-glow p-8 rounded-3xl border border-purple-500/30">
+            <span className="text-xs font-mono text-purple-400 uppercase tracking-wider block mb-2">
+              DIRECT EMAIL
+            </span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <a
+                href={`mailto:${personalInfo.email}`}
+                className="font-display font-bold text-lg sm:text-xl text-white hover:text-cyan-300 transition-colors break-all"
+              >
+                {personalInfo.email}
+              </a>
+              <button
+                onClick={handleCopyEmail}
+                className="self-start sm:self-center px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-mono text-cyan-300 flex items-center gap-1.5 border border-white/10 transition-colors shrink-0"
+              >
+                {copied ? getIcon('Check', { size: 14 }) : getIcon('Copy', { size: 14 })}
+                <span>{copied ? 'Copied!' : 'Copy'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Quick Contact Links */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* WhatsApp */}
+            <a
+              href={`https://wa.me/${personalInfo.whatsapp.replace(/[^0-9]/g, '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-panel p-5 rounded-2xl border border-white/5 hover:border-emerald-400/40 transition-all flex items-center gap-3 group"
+            >
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                {getIcon('MessageSquare', { size: 20 })}
+              </div>
+              <div>
+                <span className="text-[10px] font-mono text-slate-400 uppercase block">WhatsApp</span>
+                <span className="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">
+                  {personalInfo.whatsapp}
+                </span>
+              </div>
+            </a>
+
+            {/* Phone Call */}
+            <a
+              href={`tel:${personalInfo.phone}`}
+              className="glass-panel p-5 rounded-2xl border border-white/5 hover:border-cyan-400/40 transition-all flex items-center gap-3 group"
+            >
+              <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                {getIcon('Phone', { size: 20 })}
+              </div>
+              <div>
+                <span className="text-[10px] font-mono text-slate-400 uppercase block">Phone</span>
+                <span className="text-xs font-bold text-white group-hover:text-cyan-300 transition-colors">
+                  {personalInfo.phone}
+                </span>
+              </div>
+            </a>
+          </div>
+
+          {/* Location & Availability Badge */}
+          <div className="glass-panel p-6 rounded-2xl border border-white/5 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
+                {getIcon('MapPin', { size: 20 })}
+              </div>
+              <div>
+                <span className="text-[11px] font-mono text-slate-400 uppercase block">Based in</span>
+                <span className="text-sm font-bold text-white">{personalInfo.location}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-mono">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>&lt; 2hr Response</span>
+            </div>
+          </div>
+
+          {/* Social Profiles */}
+          <div>
+            <span className="text-xs font-mono text-slate-400 uppercase tracking-wider block mb-3">
+              OFFICIAL SOCIAL PROFILES
+            </span>
+            <div className="flex flex-wrap gap-3">
+              {personalInfo.socialLinks.map((social) => (
+                <a
+                  key={social.name}
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl glass-panel text-slate-300 hover:text-white hover:border-cyan-400/40 transition-colors text-xs font-mono"
+                >
+                  {getIcon(social.icon, { size: 16 })}
+                  <span>{social.name}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Glass Contact Form with Confetti */}
+        <div className="lg:col-span-7">
+          <div className="glass-panel-glow p-8 sm:p-10 rounded-3xl border border-purple-500/30 bg-slate-950/85">
+            {submitted ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="py-12 text-center flex flex-col items-center justify-center"
+              >
+                <div className="w-20 h-20 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center mb-6 animate-bounce">
+                  {getIcon('CheckCircle2', { size: 40 })}
+                </div>
+                <h3 className="font-display font-bold text-2xl sm:text-3xl text-white mb-2">
+                  Message Prepared &amp; Received!
+                </h3>
+                <p className="text-slate-300 text-sm max-w-md mb-8">
+                  Thank you, <span className="text-cyan-300 font-bold">{formData.name}</span>. I have captured your inquiry for &ldquo;{formData.subject}&rdquo; and will respond within 2 to 6 hours.
+                </p>
+                <div className="flex gap-4">
+                  <a
+                    href={`mailto:${personalInfo.email}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(`From: ${formData.name} (${formData.email})\n\n${formData.message}`)}`}
+                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 text-white font-mono text-xs font-bold shadow-lg"
+                  >
+                    Open Mail App
+                  </a>
+                  <button
+                    onClick={() => {
+                      setSubmitted(false);
+                      setFormData({ name: '', email: '', subject: 'AI Agent & Automation Project', message: '' });
+                    }}
+                    className="px-6 py-2.5 rounded-xl glass-panel text-slate-300 text-xs font-mono"
+                  >
+                    Send Another
+                  </button>
+                </div>
+              </motion.div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div>
+                  <h3 className="font-display font-bold text-2xl text-white mb-1">
+                    Send a Direct Message
+                  </h3>
+                  <p className="text-xs font-mono text-slate-400">
+                    Fill out the parameters below to launch our collaboration.
+                  </p>
+                </div>
+
+                {/* Name Field */}
+                <div>
+                  <label className="block text-xs font-mono text-slate-300 mb-2 uppercase">
+                    Your Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    placeholder="e.g. Tanvir Ahmed"
+                    className="w-full px-4 py-3.5 rounded-2xl glass-panel bg-slate-900/60 border border-white/10 text-white text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
+                  />
+                  {errors.name && <p className="text-xs text-rose-400 font-mono mt-1">{errors.name}</p>}
+                </div>
+
+                {/* Email Field */}
+                <div>
+                  <label className="block text-xs font-mono text-slate-300 mb-2 uppercase">
+                    Your Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder="e.g. client@company.com"
+                    className="w-full px-4 py-3.5 rounded-2xl glass-panel bg-slate-900/60 border border-white/10 text-white text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
+                  />
+                  {errors.email && <p className="text-xs text-rose-400 font-mono mt-1">{errors.email}</p>}
+                </div>
+
+                {/* Subject Selector */}
+                <div>
+                  <label className="block text-xs font-mono text-slate-300 mb-2 uppercase">
+                    Project Type / Subject
+                  </label>
+                  <select
+                    value={formData.subject}
+                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                    className="w-full px-4 py-3.5 rounded-2xl glass-panel bg-slate-900/80 border border-white/10 text-white text-sm focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
+                  >
+                    <option value="AI Agent & Automation Project">AI Agent &amp; LangChain Workflow</option>
+                    <option value="WhatsApp Business Automation">WhatsApp Business Automation (WaSenderAPI)</option>
+                    <option value="Facebook Messenger Sales Bot">Facebook Messenger Sales Bot</option>
+                    <option value="Telegram Automation / Voice AI">Telegram Automation / Voice AI</option>
+                    <option value="SaaS Backend / Full-Stack Web App">SaaS Backend / Full-Stack Web App</option>
+                    <option value="Consulting & Workflow Audit">General Consulting &amp; Audit</option>
+                  </select>
+                </div>
+
+                {/* Message Field */}
+                <div>
+                  <label className="block text-xs font-mono text-slate-300 mb-2 uppercase">
+                    Project Scope or Message *
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={formData.message}
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    placeholder="Briefly describe what tasks you would like to automate or the application you want to build..."
+                    className="w-full px-4 py-3 rounded-2xl glass-panel bg-slate-900/60 border border-white/10 text-white text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all resize-none"
+                  />
+                  {errors.message && <p className="text-xs text-rose-400 font-mono mt-1">{errors.message}</p>}
+                </div>
+
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 font-display font-bold text-sm text-white shadow-glow-primary hover:opacity-95 transition-opacity flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {loading ? (
+                    <>
+                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span>Transmitting Payload...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Transmit Message</span>
+                      {getIcon('Send', { size: 16 })}
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

@@ -1,0 +1,4836 @@
+{
+  "name": "15 Industry-Grade AI Automation Projects (Complete Course Bundle)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Project 1: AI Customer Support / Doctor Chatbot\n**Transcript (18:40 - 56:45)**: Builds a Bengali-speaking Doctor / Customer Support AI Chatbot using a public Chat Trigger, AI Agent, OpenAI Chat Model (`gpt-4o-mini`), and Window Buffer Memory (`contextWindowLength: 10`). Includes an individual Manual Trigger with sample Bengali patient input (`আমার পেটে ব্যথা, আমি ভালো নাই রে ভাই`).",
+        "height": 620,
+        "width": 1600,
+        "color": 4
+      },
+      "id": "5bee68a6-f636-4225-a082-4bc48ebf3072",
+      "name": "Sticky - Project 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "18b7d502-17e1-401f-9fea-ad676763873f",
+      "name": "Manual Trigger - Project 1: Doctor Chatbot",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p1-1",
+              "name": "chatInput",
+              "value": "আমার পেটে ব্যথা, আমি ভালো নাই রে ভাই। কী করব?",
+              "type": "string"
+            },
+            {
+              "id": "p1-2",
+              "name": "sessionId",
+              "value": "p1-demo-session-01",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "16026169-26ff-4825-9a1c-f7f631a3fad0",
+      "name": "P1 Sample Patient Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "হ্যালো! আমি আপনার এআই ডাক্তার চ্যাটবট। আপনার স্বাস্থ্য সংক্রান্ত কোনো প্রশ্ন বা সমস্যা আছে কি?"
+      },
+      "id": "91e588d5-7690-4b9b-bfc1-6e3134ef2c1f",
+      "name": "P1 Chat Trigger (Public Doctor Chat)",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        280,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are an empathetic, knowledgeable virtual Doctor Chatbot created for Bangladeshi patients. Your primary language is Bengali (বাংলা), though you can understand Banglish and English. Listen carefully to the patient's symptoms, ask clarifying questions (such as duration, severity, age), suggest safe primary care advice, and advise consulting a specialist when necessary."
+        }
+      },
+      "id": "277a8fa7-7f8f-4bab-b003-8eb83b7f5367",
+      "name": "P1 Doctor AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        580,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini"
+      },
+      "id": "d8cba5a5-afac-4415-a012-d8893c346399",
+      "name": "P1 OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        500,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId || 'default-p1-session' }}",
+        "contextWindowLength": 10
+      },
+      "id": "e287e607-31dc-42cd-a708-add9d24745b2",
+      "name": "P1 Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        680,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 2: Complete Facebook Page Messenger Automation\n**Transcript (56:45 - 01:59:50)**: Connects Meta Developer Messenger Webhook (`GET` verification via `hub.mode == subscribe` & `hub.verify_token == tamim`, `POST` incoming messages) to an AI Sales Agent using Google Gemini (`gemini-1.5-flash`), Simple Memory (`sender.id`), and 3 Google Sheets tools (`Product`, `FAQ`, `Order` append), replying via Facebook Graph API (`https://graph.facebook.com/v21.0/me/messages`).",
+        "height": 650,
+        "width": 2200,
+        "color": 5
+      },
+      "id": "ee8efcd6-d674-4636-93e9-ed499cb20fa6",
+      "name": "Sticky - Project 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        750
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d68e1b24-865e-46a0-b1f3-b7bb9b57caa6",
+      "name": "Manual Trigger - Project 2: Facebook Automation",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        870
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p2-1",
+              "name": "body.entry[0].messaging[0].sender.id",
+              "value": "fb_user_tamim_01",
+              "type": "string"
+            },
+            {
+              "id": "p2-2",
+              "name": "body.entry[0].messaging[0].message.text",
+              "value": "1kg Miniket Rice order korbo. Name: Tamim, Phone: 01700000000, Address: Khulna",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "75310c80-53bd-433b-91ad-d61411327b55",
+      "name": "P2 Sample FB Messenger Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        870
+      ]
+    },
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "httpMethod": [
+          "GET",
+          "POST"
+        ],
+        "path": "fb-page-webhook",
+        "responseMode": "responseNode"
+      },
+      "id": "e0a5e98e-5893-41f1-8a08-1888c37e2afa",
+      "name": "P2 Facebook Webhook (GET & POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        280,
+        1070
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c2-1",
+              "leftValue": "={{ $json.query['hub.mode'] }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c2-2",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "tamim",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "e4cc5c93-3bc3-428c-9b44-e10e93f52bd4",
+      "name": "P2 Verify Meta Hub Token (If)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        540,
+        1170
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}"
+      },
+      "id": "44e2e4f4-a076-4502-848a-e894776f7bdc",
+      "name": "P2 Respond Hub Challenge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        1170
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.entry[0].messaging[0].message.text }}",
+        "options": {
+          "systemMessage": "You are a friendly Facebook Page Sales Representative for a Bangladeshi grocery store (selling Miniket Rice, Masoor Dal, Nazirshail Rice, Mustard Oil, Soybean Oil). Check the Product and FAQ sheets to answer customer questions accurately in Bengali/Banglish. Before confirming an order, collect Customer Name, Phone Number, Product Name, Quantity, and Delivery Address, show an order summary, and once confirmed, append the order to the Order Google Sheet."
+        }
+      },
+      "id": "0b1712a7-faeb-4233-8598-f65e61150189",
+      "name": "P2 FB Sales AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        760,
+        910
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-flash"
+      },
+      "id": "d3ec0b91-007e-4419-bbf2-747136f23cd4",
+      "name": "P2 Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        620,
+        1130
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.entry[0].messaging[0].sender.id }}",
+        "contextWindowLength": 10
+      },
+      "id": "28b91bac-135f-48b6-8955-4fc8a91875e0",
+      "name": "P2 Simple Memory (Sender ID)",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        780,
+        1130
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "fb-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Product",
+          "mode": "name"
+        }
+      },
+      "id": "dc0c99ec-ad92-42c9-b1c7-7c898ce0aca7",
+      "name": "P2 Sheet Tool: Product",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        940,
+        1130
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "fb-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "FAQ",
+          "mode": "name"
+        }
+      },
+      "id": "9e1a7255-5f00-4e91-8bf9-7240e488a03b",
+      "name": "P2 Sheet Tool: FAQ",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1080,
+        1130
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "fb-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Order",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        }
+      },
+      "id": "ef1a5b9a-3db2-4502-93f5-a7c421c7e628",
+      "name": "P2 Sheet Tool: Order (Append)",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1220,
+        1130
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/me/messages",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "YOUR_META_PAGE_ACCESS_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"{{ $('P2 FB Sales AI Agent').first().json.senderId || $json.body?.entry?.[0]?.messaging?.[0]?.sender?.id || 'fb_user_tamim_01' }}\"\n  },\n  \"messaging_type\": \"RESPONSE\",\n  \"message\": {\n    \"text\": {{ JSON.stringify($json.output) }}\n  }\n}"
+      },
+      "id": "c5e5a9c7-2f59-4aef-a6fa-f02eb542cf40",
+      "name": "P2 Send FB Reply (Graph API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1140,
+        910
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 3: Complete WhatsApp Business Automation (WaSenderAPI)\n**Transcript (01:59:54 - 02:39:35)**: Connects WhatsApp via WaSenderAPI Webhook (`POST`) to an AI Agent powered by Google Gemini, Simple Memory (`remoteJid`), and 3 Google Sheets (`Bazar` spreadsheet: `Product`, `FAQ`, `Order`), sending the reply back to the customer's WhatsApp number via HTTP Request.",
+        "height": 620,
+        "width": 2100,
+        "color": 4
+      },
+      "id": "8e5a1b31-2422-4676-a034-0d98218db817",
+      "name": "Sticky - Project 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        1500
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "bf89eec1-1071-4772-b47b-4bcc4e6a79e0",
+      "name": "Manual Trigger - Project 3: WhatsApp Automation",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        1620
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p3-1",
+              "name": "body.data.key.remoteJid",
+              "value": "8801700000000@s.whatsapp.net",
+              "type": "string"
+            },
+            {
+              "id": "p3-2",
+              "name": "body.data.message.conversation",
+              "value": "ভাই ১ কেজি মিনিকেট চালের দাম কত? অর্ডার করতে চাই।",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "8654aa1b-1bc7-480b-a93b-acf7f112122b",
+      "name": "P3 Sample WhatsApp Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        1620
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-wasender-webhook"
+      },
+      "id": "002d7aaf-8c5b-48fa-b7b2-4acfef9e9511",
+      "name": "P3 WhatsApp Webhook (WaSender)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        280,
+        1820
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.data.message.conversation }}",
+        "options": {
+          "systemMessage": "You are a WhatsApp Customer Support & Order Booking AI Agent for 'Bazar' grocery store. Use the Product and FAQ Google Sheets to answer product price and stock queries in Bengali/Banglish. Collect Name, Phone, Delivery Address (e.g. Khulna), and Payment Method (Cash on Delivery) to confirm orders and append them to the Order sheet."
+        }
+      },
+      "id": "4f8b4ede-f4dc-423b-9cdc-0d2a5bcef57c",
+      "name": "P3 WhatsApp AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        620,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-flash"
+      },
+      "id": "c3606149-d2f5-48e7-a033-8fdc75ed6221",
+      "name": "P3 Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        500,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.data.key.remoteJid }}",
+        "contextWindowLength": 10
+      },
+      "id": "b85a1339-1fb3-440c-8e56-96d89636f947",
+      "name": "P3 Simple Memory (remoteJid)",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        660,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "bazar-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Product",
+          "mode": "name"
+        }
+      },
+      "id": "cc431461-7d30-4ebd-9b80-e05cb17c3594",
+      "name": "P3 Bazar Sheet: Product",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        820,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "bazar-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "FAQ",
+          "mode": "name"
+        }
+      },
+      "id": "a705fde8-4802-4907-a314-112c36e9cf73",
+      "name": "P3 Bazar Sheet: FAQ",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "bazar-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Order",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        }
+      },
+      "id": "6f91ce59-ae51-4cfc-9076-c795969791c0",
+      "name": "P3 Bazar Sheet: Order (Append)",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://wasenderapi.com/api/send-message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_WASENDER_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "to",
+              "value": "={{ $json.body?.data?.key?.remoteJid || '8801700000000@s.whatsapp.net' }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        }
+      },
+      "id": "54293e29-4995-4714-8b61-a3fddabf9817",
+      "name": "P3 Send WhatsApp Reply (WaSender API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 4: Intelligence Force / CID Incident Reporting & Dispatch Automation\n**Transcript (02:39:40 - 03:03:15)**: Uses an n8n Form Trigger (`তদন্তকারী অভিযোগ দাখিল ফর্ম`) with 6 fields (মোবাইল নম্বর, পূর্ণ নাম, ইমেইল ঠিকানা, ঘটনার স্থান বা এলাকা, ঘটনার তারিখ ও সময়, সমস্যার বিস্তারিত বিবরণ), logs the report to Google Sheets, and uses an AI Agent with a Gmail Tool to immediately send an emergency safety response & dispatch confirmation email to the victim.",
+        "height": 620,
+        "width": 2100,
+        "color": 6
+      },
+      "id": "87195e18-a02a-4d96-9df6-56c0932f0550",
+      "name": "Sticky - Project 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        2250
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "bd754ccf-d6b8-4a8f-b98c-3ec26910cecf",
+      "name": "Manual Trigger - Project 4: Intelligence Force Automation",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        2370
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p4-1",
+              "name": "মোবাইল নম্বর",
+              "value": "01700000000",
+              "type": "string"
+            },
+            {
+              "id": "p4-2",
+              "name": "পূর্ণ নাম",
+              "value": "তামিম গাজী",
+              "type": "string"
+            },
+            {
+              "id": "p4-3",
+              "name": "ইমেইল ঠিকানা",
+              "value": "tamim@example.com",
+              "type": "string"
+            },
+            {
+              "id": "p4-4",
+              "name": "ঘটনার স্থান বা এলাকা",
+              "value": "খুলনা সদর",
+              "type": "string"
+            },
+            {
+              "id": "p4-5",
+              "name": "ঘটনার তারিখ ও সময়",
+              "value": "2026-11-07 22:30",
+              "type": "string"
+            },
+            {
+              "id": "p4-6",
+              "name": "সমস্যার বিস্তারিত বিবরণ",
+              "value": "বাসায় ডাকাতি হয়েছে এবং আমরা দ্রুত তদন্তকারী দলের সাহায্য চাই।",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "e12bbded-9996-440f-a48c-de01d1cb0415",
+      "name": "P4 Sample Incident Report",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        2370
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "তদন্তকারী অভিযোগ দাখিল ফর্ম",
+        "formDescription": "আপনার অভিযোগ ও ঘটনার বিস্তারিত তথ্য দিন। আমাদের বিশেষ তদন্তকারী দল দ্রুততম সময়ে ব্যবস্থা নেবে।",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "মোবাইল নম্বর",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "পূর্ণ নাম",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "ইমেইল ঠিকানা",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "ঘটনার স্থান বা এলাকা",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "ঘটনার তারিখ ও সময়",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "সমস্যার বিস্তারিত বিবরণ",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        }
+      },
+      "id": "8501c07b-f09d-42a6-ab9d-eaa51537cae0",
+      "name": "P4 Incident Form Trigger (তদন্তকারী অভিযোগ দাখিল ফর্ম)",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        280,
+        2570
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "cid-incident-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "মোবাইল নম্বর": "={{ $json['মোবাইল নম্বর'] }}",
+            "পূর্ণ নাম": "={{ $json['পূর্ণ নাম'] }}",
+            "ইমেইল ঠিকানা": "={{ $json['ইমেইল ঠিকানা'] }}",
+            "ঘটনার স্থান বা এলাকা": "={{ $json['ঘটনার স্থান বা এলাকা'] }}",
+            "ঘটনার তারিখ ও সময়": "={{ $json['ঘটনার তারিখ ও সময়'] }}",
+            "সমস্যার বিস্তারিত বিবরণ": "={{ $json['সমস্যার বিস্তারিত বিবরণ'] }}"
+          }
+        }
+      },
+      "id": "ed33e04e-7c25-4d65-ae98-59b9b6ae34f4",
+      "name": "P4 Log Incident to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        580,
+        2450
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=অভিযোগকারীর নাম: {{ $json['পূর্ণ নাম'] }}\nমোবাইল নম্বর: {{ $json['মোবাইল নম্বর'] }}\nইমেইল: {{ $json['ইমেইল ঠিকানা'] }}\nঘটনার স্থান: {{ $json['ঘটনার স্থান বা এলাকা'] }}\nতারিখ ও সময়: {{ $json['ঘটনার তারিখ ও সময়'] }}\nসমস্যার বিবরণ: {{ $json['সমস্যার বিস্তারিত বিবরণ'] }}",
+        "options": {
+          "systemMessage": "You are an emergency dispatch AI Agent for a Special Investigation / Intelligence Force (CID). Analyze the victim's incident report and immediately use the Gmail Tool to send a reassuring, actionable emergency response email in Bengali to the victim's email address (`ইমেইল ঠিকানা`). Instruct them to stay in a safe place, alert trusted neighbors if safe, and assure them that the rapid response investigation unit has been dispatched to their location (`ঘটনার স্থান বা এলাকা`)."
+        }
+      },
+      "id": "17cddaa2-e36a-4931-8417-0246b2eef22f",
+      "name": "P4 Intelligence Response AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        880,
+        2450
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o"
+      },
+      "id": "76b6d329-0215-409a-bc3d-2d971757947d",
+      "name": "P4 OpenAI GPT-4o Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        2670
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json['মোবাইল নম্বর'] || 'cid-session' }}",
+        "contextWindowLength": 10
+      },
+      "id": "689cc9b6-65a6-40b3-8e3f-8654e522c598",
+      "name": "P4 Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        940,
+        2670
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $fromAI('to', 'Recipient email address of the complainant') }}",
+        "subject": "={{ $fromAI('subject', 'Emergency Investigation Dispatch Confirmation Subject in Bengali') }}",
+        "message": "={{ $fromAI('message', 'Full reassuring emergency guidance and dispatch message in Bengali') }}"
+      },
+      "id": "fb9155fc-7b7a-412a-ad13-605581031a7a",
+      "name": "P4 Send Emergency Dispatch Email (Gmail Tool)",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        2670
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 5: Stock Market Analysis Agent (Parent + Sub-Workflow Chart Vision)\n**Transcript (03:03:18 - 04:01:05)**: Receives a stock ticker (e.g., `AAPL`, `MSFT`) via Telegram Trigger (or Manual Trigger). Includes both the **Parent Agent Workflow** (with `get_stock_chart` Workflow Tool & JS Code formatter) and the **Sub-Workflow** (`Execute Workflow Trigger` -> `Edit Fields (ticker)` -> `Chart-IMG API HTTP Request` -> `Gemini Vision Analyze Chart` -> `Telegram Send Chart Photo` -> `Return Analysis`).",
+        "height": 680,
+        "width": 2500,
+        "color": 3
+      },
+      "id": "dc9161c4-004c-4a1f-868c-5e79ca4d0649",
+      "name": "Sticky - Project 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        3000
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c7c07057-cefe-432c-aad6-9f71c0c6245f",
+      "name": "Manual Trigger - Project 5: Stock Market Analysis",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        3100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p5-1",
+              "name": "message.text",
+              "value": "AAPL",
+              "type": "string"
+            },
+            {
+              "id": "p5-2",
+              "name": "message.chat.id",
+              "value": "123456789",
+              "type": "string"
+            },
+            {
+              "id": "p5-3",
+              "name": "query",
+              "value": "AAPL",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "dac86b54-d0af-42e1-8ae0-549454752df1",
+      "name": "P5 Sample Stock Ticker (AAPL)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        3100
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ]
+      },
+      "id": "ee474c36-1747-4813-a5c5-b42f090dc806",
+      "name": "P5 Telegram Trigger (Stock Query)",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        280,
+        3260
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text || $json.query }}",
+        "options": {
+          "systemMessage": "You are a senior Stock Market Technical Analyst AI Agent. When a user provides a stock name or ticker (e.g., AAPL, MSFT, NVDA), call the `get_stock_chart` sub-workflow tool with the ticker symbol to retrieve and analyze the real-time candlestick chart. Then provide a clear technical analysis breakdown (Trend, Support/Resistance levels, RSI/MACD outlook, and educational commentary) in Bengali while keeping technical financial terms in English."
+        }
+      },
+      "id": "cc527709-96ab-48c6-bc92-d4f833be3d63",
+      "name": "P5 Stock Market Analyst AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        580,
+        3140
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-flash"
+      },
+      "id": "f5d29baf-344f-4e8f-b4f8-f6ae6dcb2201",
+      "name": "P5 Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        480,
+        3340
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message?.chat?.id || 'stock-session' }}",
+        "contextWindowLength": 10
+      },
+      "id": "0d2e8cce-4fe1-4bf4-bc8e-57b1a5b58d8a",
+      "name": "P5 Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        620,
+        3340
+      ]
+    },
+    {
+      "parameters": {
+        "name": "get_stock_chart",
+        "description": "Fetches the live candlestick stock chart for a given ticker symbol (e.g. AAPL, MSFT), sends the chart photo to Telegram, and returns technical vision analysis.",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "={{ $workflow.id }}",
+          "mode": "id"
+        }
+      },
+      "id": "bd09a4e1-a020-4cfa-9beb-1fb2015f3a19",
+      "name": "P5 Tool: get_stock_chart (Sub-Workflow)",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        780,
+        3340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawOutput = $input.first().json.output || '';\nconst cleanOutput = rawOutput.replace(/[*#`]/g, '').trim();\nreturn [{ json: { clearOutput: cleanOutput, chatId: $('P5 Sample Stock Ticker (AAPL)').first()?.json?.message?.chat?.id || '123456789' } }];"
+      },
+      "id": "50191226-8c0a-47bb-babd-1ed9ec2fe2ad",
+      "name": "P5 Format Output (Code Node)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        3140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.clearOutput }}"
+      },
+      "id": "0b07fb0d-25bf-41f6-9e8e-26a436959ecc",
+      "name": "P5 Send Stock Analysis (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        3140
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1d3d3bce-011d-4acb-b7e8-b31141af2fac",
+      "name": "P5 Sub-Workflow Trigger (When Executed by Another Workflow)",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        280,
+        3500
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p5-s1",
+              "name": "ticker",
+              "value": "={{ $json.query || $json.message?.text || 'AAPL' }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "fe7c7a18-7b53-4d93-891c-e0e106573523",
+      "name": "P5 Set Stock Ticker (Edit Fields)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        3500
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.chart-img.com/v2/tradingview/advanced-chart/storage",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "YOUR_CHART_IMG_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"symbol\": \"NASDAQ:{{ $json.ticker }}\",\n  \"interval\": \"1D\",\n  \"studies\": [\"RSI\", \"MACD\"]\n}"
+      },
+      "id": "1ce7bbc5-ed89-4f0d-987c-c8e8b9e0e3ca",
+      "name": "P5 Fetch Candlestick Chart (Chart-IMG API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        3500
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-1.5-flash",
+          "mode": "id"
+        },
+        "inputType": "url",
+        "imageUrls": "={{ $json.url }}",
+        "text": "Analyze this stock market candlestick chart in detail. Identify the primary trend, key support and resistance levels, candlestick patterns, and RSI/MACD indicators."
+      },
+      "id": "67ff480e-2afd-41cd-b48a-b8dca81a89a7",
+      "name": "P5 Analyze Chart Image (Gemini Vision)",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        3500
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "123456789",
+        "file": "={{ $('P5 Fetch Candlestick Chart (Chart-IMG API)').first().json.url }}"
+      },
+      "id": "6f547e4b-3e9f-4203-8c21-cca7b3eab184",
+      "name": "P5 Send Chart Photo (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1340,
+        3500
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p5-s2",
+              "name": "response",
+              "value": "={{ $('P5 Analyze Chart Image (Gemini Vision)').first().json.content || 'Chart analysis completed.' }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "79341fae-228e-4ff0-b822-37a94e6a0292",
+      "name": "P5 Return Chart Analysis (Edit Fields)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1600,
+        3500
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 6: Multi-Platform Lead Generation Automation (Apify + Google Sheets)\n**Transcript (04:01:08 - 04:26:45)**: Takes target niche (`Input`, e.g. `Doctor`, `Math Teacher`) and `Location` (`USA`, `UK`, `Bangladesh`) from an n8n Form Trigger (or Manual Trigger), queries Apify's `google-search-scraper` Actor across Facebook, Instagram, YouTube, and LinkedIn, cleans the scraped leads via a JavaScript Code node (`Lead Number`, `Platform`, `URL`, `Type`), and appends them to Google Sheets.",
+        "height": 580,
+        "width": 2100,
+        "color": 4
+      },
+      "id": "809fb33f-9cfc-4739-a012-2a32230e061f",
+      "name": "Sticky - Project 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        3800
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "85fe0bfc-4ed7-49cf-91b0-e6d271737963",
+      "name": "Manual Trigger - Project 6: Multi-Platform Lead Gen",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        3920
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p6-1",
+              "name": "Input",
+              "value": "Doctor",
+              "type": "string"
+            },
+            {
+              "id": "p6-2",
+              "name": "Location",
+              "value": "USA",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "f3e1f752-364f-40c6-bba6-f54c4bdaa34e",
+      "name": "P6 Sample Lead Search Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        3920
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Lead",
+        "formDescription": "Multi-Platform Social Media Lead Generation Form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Input",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Location",
+              "fieldType": "text",
+              "requiredField": true
+            }
+          ]
+        }
+      },
+      "id": "10a59374-32da-4466-9cda-3b78cd14731f",
+      "name": "P6 Lead Search Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        280,
+        4100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/apify~google-search-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_API_TOKEN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"queries\": \"site:instagram.com OR site:facebook.com OR site:youtube.com OR site:linkedin.com \\\"{{ $json.Input }}\\\" \\\"{{ $json.Location }}\\\"\",\n  \"resultsPerPage\": 50,\n  \"maxPagesPerQuery\": 1\n}"
+      },
+      "id": "ab967d24-decf-40e5-a928-baac1fa9c4d8",
+      "name": "P6 Scrape Leads via Apify (Google Search Scraper)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        580,
+        4000
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\nlet count = 1;\nfor (const item of $input.all()) {\n  const organic = item.json.organicResults || [item.json];\n  for (const res of organic) {\n    const url = res.url || 'https://facebook.com/sample-doctor-lead';\n    let platform = 'Web';\n    if (url.includes('facebook.com')) platform = 'Facebook';\n    else if (url.includes('instagram.com')) platform = 'Instagram';\n    else if (url.includes('youtube.com')) platform = 'YouTube';\n    else if (url.includes('linkedin.com')) platform = 'LinkedIn';\n    results.push({\n      json: {\n        'Lead Number': `Lead #${count++}`,\n        'Platform': platform,\n        'URL': url,\n        'Type': res.type || 'Organic'\n      }\n    });\n  }\n}\nreturn results;"
+      },
+      "id": "fabf7b2a-0a41-4aa0-a906-69389dc0c22f",
+      "name": "P6 Structure & Clean Leads (Code Node)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        4000
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "lead-gen-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Lead Number": "={{ $json['Lead Number'] }}",
+            "Platform": "={{ $json.Platform }}",
+            "URL": "={{ $json.URL }}",
+            "Type": "={{ $json.Type }}"
+          }
+        }
+      },
+      "id": "604a7e00-1835-48e4-bb1f-9b28dfe13ece",
+      "name": "P6 Append Leads to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1180,
+        4000
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 7: Multi-Platform Social Media Auto-Post Automation\n**Transcript (04:26:48 - 04:51:38)**: Takes a raw content idea from an n8n Form Trigger (`Enter your idea`), uses an `Information Extractor` powered by Google Gemini (`gemini-1.5-flash`) to generate platform-tailored Bengali posts with emojis and hashtags (`facebook_caption`, `x_post`, `linkedin_post`), and publishes them simultaneously to Facebook, X (Twitter), and LinkedIn via Upload-Post API.",
+        "height": 640,
+        "width": 2100,
+        "color": 5
+      },
+      "id": "d95a625c-b03d-4da7-8947-9d80abefbebf",
+      "name": "Sticky - Project 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        4500
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ed5967ba-fc30-47fa-aeda-0215c2df6dae",
+      "name": "Manual Trigger - Project 7: Social Media Auto-Post",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        4620
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p7-1",
+              "name": "Enter your idea",
+              "value": "I am learning AI Automation with n8n to automate business workflows.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "6a84569e-37b1-4274-928d-c74d5eea80a2",
+      "name": "P7 Sample Post Idea",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        4620
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Social Media Automation",
+        "formDescription": "Social Media Automation - Enter your idea once and auto-post everywhere",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Enter your idea",
+              "fieldType": "textarea",
+              "placeholder": "Enter your idea",
+              "requiredField": true
+            }
+          ]
+        }
+      },
+      "id": "1decb15a-e670-449d-b7bd-a524aa7d5cdb",
+      "name": "P7 Content Idea Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        280,
+        4800
+      ]
+    },
+    {
+      "parameters": {
+        "text": "=Idea: {{ $json['Enter your idea'] }}\nGenerate engaging Bengali social media posts with relevant emojis and hashtags, without markdown asterisks (*).",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "facebook_caption",
+              "type": "string",
+              "description": "Caption for Facebook post in Bengali with emojis and proper hashtags"
+            },
+            {
+              "name": "x_post",
+              "type": "string",
+              "description": "Concise punchy post for X (Twitter) in Bengali with proper hashtags"
+            },
+            {
+              "name": "linkedin_post",
+              "type": "string",
+              "description": "Professional LinkedIn post in Bengali with industry insights and proper hashtags"
+            }
+          ]
+        }
+      },
+      "id": "cee3630f-8038-415e-a8c2-839384f39243",
+      "name": "P7 Multi-Platform Caption Extractor",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1,
+      "position": [
+        600,
+        4700
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-flash"
+      },
+      "id": "a34fb2c8-542c-4c55-8d79-439adddbac13",
+      "name": "P7 Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        600,
+        4920
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload_text",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Apikey YOUR_UPLOAD_POST_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "user",
+              "value": "tamim"
+            },
+            {
+              "name": "platform[]",
+              "value": "facebook"
+            },
+            {
+              "name": "title",
+              "value": "={{ $json.output.facebook_caption }}"
+            }
+          ]
+        }
+      },
+      "id": "2c57e799-54e7-4036-b00a-e57ee4f4a367",
+      "name": "P7 Auto-Post to Facebook (Upload-Post)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        4580
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload_text",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Apikey YOUR_UPLOAD_POST_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "user",
+              "value": "tamim"
+            },
+            {
+              "name": "platform[]",
+              "value": "x"
+            },
+            {
+              "name": "title",
+              "value": "={{ $json.output.x_post }}"
+            }
+          ]
+        }
+      },
+      "id": "e7166299-be26-4668-9d28-7546407decc6",
+      "name": "P7 Auto-Post to X / Twitter (Upload-Post)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        4740
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload_text",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Apikey YOUR_UPLOAD_POST_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "user",
+              "value": "tamim"
+            },
+            {
+              "name": "platform[]",
+              "value": "linkedin"
+            },
+            {
+              "name": "title",
+              "value": "={{ $json.output.linkedin_post }}"
+            }
+          ]
+        }
+      },
+      "id": "cd5ae89b-c8b8-4928-bd57-6a3ac4bd13d5",
+      "name": "P7 Auto-Post to LinkedIn (Upload-Post)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        4900
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 8: Executive Voice Command Agent (Telegram Voice -> Whisper -> Staff Gmail)\n**Transcript (04:51:42 - 05:18:32)**: Allows a CEO/Manager to send a voice note on Telegram (e.g., `'আজকে তানজিমুল ভাই আর তামিম ভাইয়ের অফিসে আসার দরকার নাই, বলে দাও'`). Downloads the voice file, transcribes it with OpenAI Whisper, looks up employee names & emails in a Google Sheet (`List`), sends formal Bengali emails via the Gmail Tool, and confirms back on Telegram.",
+        "height": 640,
+        "width": 2300,
+        "color": 6
+      },
+      "id": "1bb92cb1-766b-4703-9ea1-903077d84544",
+      "name": "Sticky - Project 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        5250
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "9afd02e8-7324-4be2-bf64-8521547ce1be",
+      "name": "Manual Trigger - Project 8: CEO Voice Command Agent",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        5370
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p8-1",
+              "name": "text",
+              "value": "আজকে তানজিমুল ভাই আর তামিম ভাইয়ের অফিসে আসার দরকার নাই, তাদেরকে সুন্দরভাবে মেইলে বলে দাও।",
+              "type": "string"
+            },
+            {
+              "id": "p8-2",
+              "name": "chatId",
+              "value": "123456789",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "db248cec-7cf3-4f99-9b61-9fbe5ab484f8",
+      "name": "P8 Sample Transcribed Voice Command",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        5370
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ]
+      },
+      "id": "527479ad-ca1b-44e6-a1f0-de6534af98f3",
+      "name": "P8 Telegram Voice Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        60,
+        5550
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "get",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "download": true
+      },
+      "id": "72fc79fe-3928-4b4a-8f71-46fdcdc9efd4",
+      "name": "P8 Telegram Get Voice File",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        300,
+        5550
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe"
+      },
+      "id": "c27db212-78ac-48cf-88be-79da86b778b6",
+      "name": "P8 OpenAI Transcribe Voice",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        540,
+        5550
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "You are an Executive AI Voice Agent for a company CEO (Tamim Gazi). When given a voice-transcribed instruction, first check the employee contact Google Sheet ('List') to find the matching employee Name and Email address. Then compose a polite, well-structured official Bengali email (signed 'শুভেচ্ছান্তে, তামিম গাজী') and send it using the Gmail Tool. Always respond in Bengali."
+        }
+      },
+      "id": "8599e4f8-210d-41cd-b848-f782dd78ac54",
+      "name": "P8 Executive Assistant AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        820,
+        5430
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini"
+      },
+      "id": "306f47e2-d2c1-4353-8c85-cd0226bc384d",
+      "name": "P8 OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        5670
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.chatId || $json.message?.chat?.id || 'ceo-voice-session' }}",
+        "contextWindowLength": 10
+      },
+      "id": "6efcb0e6-4c5f-498a-86ac-9e7a9514a60f",
+      "name": "P8 Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        5670
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "employee-list-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        }
+      },
+      "id": "431c347a-4fbf-4dfb-bb51-d5bc28690201",
+      "name": "P8 Employee Contact Sheet (List)",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1040,
+        5670
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $fromAI('to', 'Employee email address from List sheet') }}",
+        "subject": "={{ $fromAI('subject', 'Official email subject in Bengali') }}",
+        "message": "={{ $fromAI('message', 'Complete polite Bengali email body signed by Tamim Gazi') }}"
+      },
+      "id": "4f48716a-5521-4db5-bef3-e95f9ea24c21",
+      "name": "P8 Send Official Email (Gmail Tool)",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        5670
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chatId || '123456789' }}",
+        "text": "={{ $json.output }}"
+      },
+      "id": "485b8521-ff69-457f-b68c-10ebc1a51248",
+      "name": "P8 Confirm Action on Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1220,
+        5430
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 9: E-Commerce RAG Chatbot with Primary + Fallback LLM (`enableFallback`)\n**Transcript (05:18:35 - 05:52:16)**: Website-embeddable E-Commerce Chatbot for 'Farhan Store' (selling Smart Watch, Wireless Headphones, Mechanical Keyboard). Demonstrates enabling **Fallback Model** on the AI Agent (Primary: OpenAI `gpt-4o-mini`, Fallback: Google Gemini `gemini-1.5-flash`), 20-message Window Memory, and 3 Google Sheets tools (`Product Information`, `Order List` append, `FAQ`).",
+        "height": 640,
+        "width": 2100,
+        "color": 4
+      },
+      "id": "b2930f4e-451e-4be9-a8f5-6728d487800d",
+      "name": "Sticky - Project 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        6000
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d39ee75b-ab33-4989-b629-5f2c70c95258",
+      "name": "Manual Trigger - Project 9: Business Chatbot with Fallback",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        6120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p9-1",
+              "name": "chatInput",
+              "value": "আমি স্মার্ট ওয়াচটা নিতে চাই। নাম: মিনহাজ, ফোন: 01700000000, ঠিকানা: জেলা স্কুল মোড়, ময়মনসিংহ সদর, ২ পিস, ক্যাশ অন ডেলিভারি।",
+              "type": "string"
+            },
+            {
+              "id": "p9-2",
+              "name": "sessionId",
+              "value": "farhan-store-session-01",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "0ec42798-abe2-4bd8-8bc4-fda098b2045e",
+      "name": "P9 Sample Customer Chat",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        6120
+      ]
+    },
+    {
+      "parameters": {
+        "public": true
+      },
+      "id": "a553ab75-565e-4f45-b7e8-22439eeff348",
+      "name": "P9 Website Chat Trigger (Farhan Store)",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        280,
+        6300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "You are the Customer Support & Sales AI Agent for 'Farhan Store'. Use the 'Product Information' and 'FAQ' Google Sheets tools to answer customer questions about products (Wireless Bluetooth Headphones, Smart Watch - 1850 BDT, Wireless Mouse, Mechanical Keyboard) and delivery charges (60 BDT inside city). Collect Name, Phone Number, Full Location/Address, Quantity, and Payment Method, present an itemized order summary, and upon confirmation save the order to 'Order List'."
+        }
+      },
+      "id": "c4272fe6-8054-47da-85ce-f356ad4c959e",
+      "name": "P9 Farhan Store AI Agent (With Fallback)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        640,
+        6180
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini"
+      },
+      "id": "2dda02ec-db29-4e66-915d-489523ff4857",
+      "name": "P9 Primary Model: OpenAI GPT-4o-Mini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        6420
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-flash"
+      },
+      "id": "4cc710f8-dc48-40be-a4d4-e432d2584c1d",
+      "name": "P9 Fallback Model: Google Gemini Flash",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        620,
+        6420
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId || 'farhan-store-default' }}",
+        "contextWindowLength": 20
+      },
+      "id": "0fd229de-f11d-49a4-853e-dadc5e2cf674",
+      "name": "P9 Simple Memory (20 Context Length)",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        800,
+        6420
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "business-info-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Product Information",
+          "mode": "name"
+        }
+      },
+      "id": "f8b4819e-8fe3-4476-95f0-dc9ceb47bf00",
+      "name": "P9 Sheet Tool: Product Information",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        980,
+        6420
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "business-info-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Order List",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        }
+      },
+      "id": "e74542ca-b056-43b3-a12b-36d465eaf156",
+      "name": "P9 Sheet Tool: Order List (Append)",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1140,
+        6420
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "business-info-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "FAQ",
+          "mode": "name"
+        }
+      },
+      "id": "f885ae24-3811-46f9-9195-1dc5446eb5e9",
+      "name": "P9 Sheet Tool: FAQ",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1300,
+        6420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 10: International Grade Combined Facebook & WhatsApp Workspace\n**Transcript (06:09:30 - 07:06:40)**: Combines both **Facebook Messenger** (Webhook GET verification + POST message -> FB AI Agent -> 10s Human-like Wait -> Graph API reply) and **WhatsApp** (WaSender Webhook -> WA AI Agent -> 10s Wait -> WaSender API reply) inside a single unified workspace sharing the same **OpenAI Model**, **Calculator Tool**, and **5 Google Sheets** (`Product`, `FAQ`, `Order`, `Customer`, `Support`).",
+        "height": 780,
+        "width": 2500,
+        "color": 5
+      },
+      "id": "b917b328-ebb8-4f42-bda3-f9ea49480642",
+      "name": "Sticky - Project 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        6750
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "222324ec-2bdc-4767-b5c3-ef8d1b363433",
+      "name": "Manual Trigger - Project 10: Combined FB & WhatsApp",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        7010
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p10-1",
+              "name": "body.entry[0].messaging[0].sender.id",
+              "value": "fb_sender_101",
+              "type": "string"
+            },
+            {
+              "id": "p10-2",
+              "name": "body.entry[0].messaging[0].message.text",
+              "value": "১টা ওয়্যারলেস হেডফোন অর্ডার করব। নাম তামিম, খুলনা ফুলতলা, বিকাশ পেমেন্ট।",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "c5ea4551-c4ae-4792-96ee-d3f52ea1f76e",
+      "name": "P10 Sample FB Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        6850
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p10-3",
+              "name": "body.data.key.remoteJid",
+              "value": "8801700000000@s.whatsapp.net",
+              "type": "string"
+            },
+            {
+              "id": "p10-4",
+              "name": "body.data.message.conversation",
+              "value": "আপনাদের কাছে কী কী প্রোডাক্ট স্টকে আছে?",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "f6c942bf-46e4-4b64-882f-da4a3bc53ff4",
+      "name": "P10 Sample WhatsApp Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        7230
+      ]
+    },
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "httpMethod": [
+          "GET",
+          "POST"
+        ],
+        "path": "combined-fb-webhook",
+        "responseMode": "responseNode"
+      },
+      "id": "0651e9fe-8401-4e3b-9f7e-4778cfb6f699",
+      "name": "P10 FB Webhook (GET & POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        280,
+        6990
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c10-1",
+              "leftValue": "={{ $json.query['hub.mode'] }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c10-2",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "tamim",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "1f2d511a-1d57-44e7-ae04-925dab540e0a",
+      "name": "P10 FB Verify Token (If)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        7030
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}"
+      },
+      "id": "3b8a50ce-6b3b-435d-a008-6d1bfbea1464",
+      "name": "P10 FB Respond Challenge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        740,
+        7030
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "combined-wa-webhook"
+      },
+      "id": "d36e767a-0c75-4d48-8042-aa666230cee2",
+      "name": "P10 WhatsApp Webhook (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        280,
+        7370
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.entry[0].messaging[0].message.text }}",
+        "options": {
+          "systemMessage": "You are a human-like Sales & Support Agent on Facebook Messenger. Keep replies concise and natural in Bengali/Banglish. Use the 5 shared Google Sheets (Product, FAQ, Order, Customer, Support) and Calculator tool to check prices, calculate totals with delivery fees, and log confirmed orders."
+        }
+      },
+      "id": "9f94830d-aa58-495a-af97-1a0dc7f49290",
+      "name": "P10 Facebook AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        760,
+        6850
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.data.message.conversation }}",
+        "options": {
+          "systemMessage": "You are a human-like Sales & Support Agent on WhatsApp. Keep replies concise and natural in Bengali/Banglish. Use the 5 shared Google Sheets (Product, FAQ, Order, Customer, Support) and Calculator tool to check prices, calculate totals with delivery fees, and log confirmed orders."
+        }
+      },
+      "id": "edfcd7b6-2669-4886-a43e-42bddec50487",
+      "name": "P10 WhatsApp AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        760,
+        7270
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o"
+      },
+      "id": "f987b198-b042-4c7e-8858-6eb95fae0c5d",
+      "name": "P10 Shared OpenAI GPT-4o Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        980,
+        7070
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.entry[0].messaging[0].sender.id }}",
+        "contextWindowLength": 10
+      },
+      "id": "1d807f8d-f5aa-4ee6-bb5e-ebbfeac3f9ae",
+      "name": "P10 FB Memory (Sender ID)",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1120,
+        6970
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.data.key.remoteJid }}",
+        "contextWindowLength": 10
+      },
+      "id": "b3ceb9d7-99b0-4dc6-834a-71b5d45aa87f",
+      "name": "P10 WA Memory (Key ID)",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1120,
+        7170
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "891ef197-d4cc-4a5d-96cb-580a233cc98f",
+      "name": "P10 Shared Calculator Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        7070
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "gm-unified-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Product",
+          "mode": "name"
+        }
+      },
+      "id": "bf4c90b3-c20f-44ac-9642-7d15a8d2c316",
+      "name": "P10 GM Sheet 1: Product",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1420,
+        7070
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "gm-unified-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "FAQ",
+          "mode": "name"
+        }
+      },
+      "id": "64f76e65-230d-4d21-b042-35c1f4c61327",
+      "name": "P10 GM Sheet 2: FAQ",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1560,
+        7070
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "gm-unified-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Order",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        }
+      },
+      "id": "def87d19-0481-4148-88eb-5f106bed1daf",
+      "name": "P10 GM Sheet 3: Order (Append)",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1700,
+        7070
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "gm-unified-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "C",
+          "mode": "name"
+        }
+      },
+      "id": "da9e2b33-4d3a-440b-b368-d208df26f4c5",
+      "name": "P10 GM Sheet 4: Customer (C)",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1840,
+        7070
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "gm-unified-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "S",
+          "mode": "name"
+        }
+      },
+      "id": "1c6c15e6-2c65-4022-8935-0456f58eb41d",
+      "name": "P10 GM Sheet 5: Support (S)",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1980,
+        7070
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 10,
+        "unit": "seconds"
+      },
+      "id": "261ba2be-cc86-4d1e-bbc3-628ebfeda6b2",
+      "name": "P10 FB Human Delay (10s Wait)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        6850
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/me/messages",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "YOUR_META_PAGE_ACCESS_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": { \"id\": \"fb_sender_101\" },\n  \"message\": { \"text\": {{ JSON.stringify($json.output) }} }\n}"
+      },
+      "id": "ed72600d-86b0-48a7-879d-72c1ee597101",
+      "name": "P10 Send FB Messenger Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        6850
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 10,
+        "unit": "seconds"
+      },
+      "id": "89e524b6-ac81-4dcf-ab29-20380bb0fca7",
+      "name": "P10 WA Human Delay (10s Wait)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        7270
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://wasenderapi.com/api/send-message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_WASENDER_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "to",
+              "value": "8801700000000@s.whatsapp.net"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        }
+      },
+      "id": "4c0998b9-7b38-4e11-970e-6af6346477cd",
+      "name": "P10 Send WhatsApp Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        7270
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 11: Telegram AI Agent (BotFather Integration)\n**Transcript (00:03:20, 03:14:20 & 05:52:18)**: Dedicated conversational Telegram AI Agent connected via BotFather API token, equipped with OpenAI Chat Model, Window Buffer Memory keyed by `message.chat.id`, and Google Sheets knowledge lookup, replying directly to the user on Telegram.",
+        "height": 580,
+        "width": 1900,
+        "color": 4
+      },
+      "id": "51de5315-d7c3-4d3d-8c09-245bde169153",
+      "name": "Sticky - Project 11",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        7650
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ffd0ab38-1400-4daf-84ef-b1eddb02fe4a",
+      "name": "Manual Trigger - Project 11: Telegram AI Agent",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        7770
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p11-1",
+              "name": "message.text",
+              "value": "হ্যালো! এন৮এন (n8n) দিয়ে কীভাবে টেলিগ্রাম বট বানাবো?",
+              "type": "string"
+            },
+            {
+              "id": "p11-2",
+              "name": "message.chat.id",
+              "value": "123456789",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "d08c1108-2c8d-4c74-a242-aee05d48608b",
+      "name": "P11 Sample Telegram Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        7770
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ]
+      },
+      "id": "0c8a3d34-5ce8-4ed4-a7ca-89ce1d548351",
+      "name": "P11 Telegram Message Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        280,
+        7950
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are a helpful Telegram AI Assistant created via BotFather and n8n. Answer user questions clearly in Bengali or English and assist with daily tasks."
+        }
+      },
+      "id": "95fce817-e229-4b55-8550-72c0f755846e",
+      "name": "P11 Telegram Personal AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        600,
+        7850
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini"
+      },
+      "id": "979bf706-6361-44e4-93cd-97e7c4a3ec91",
+      "name": "P11 OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        8050
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "id": "db3781bb-3829-424b-af0d-d55cde2ced30",
+      "name": "P11 Simple Memory (Chat ID)",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        700,
+        8050
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $json.message?.chat?.id || '123456789' }}",
+        "text": "={{ $json.output }}"
+      },
+      "id": "455592f1-b469-4f46-8b17-ed538744958c",
+      "name": "P11 Send Telegram Reply",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        7850
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 12: Dual-Mode Voice & Text AI Assistant (Input/Output Switch Router)\n**Transcript (05:52:18 - 06:09:28)**: Uses an input **Switch Node** (`Text` vs `Voice` based on `message.text` and `message.voice.file_id`), downloads and transcribes voice messages via OpenAI Whisper, routes both into an AI Agent, and uses a second **Switch Node** after the Agent so text messages receive a text reply while voice notes receive a spoken TTS audio reply (`OpenAI Generate Audio` -> `Telegram Send Audio File`).",
+        "height": 660,
+        "width": 2500,
+        "color": 3
+      },
+      "id": "3e047910-674c-42d9-87f8-dbc74475c209",
+      "name": "Sticky - Project 12",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        8350
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "28792df1-a523-46bb-9cce-290a78b61f80",
+      "name": "Manual Trigger - Project 12: Dual Voice & Text Assistant",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        8470
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p12-1",
+              "name": "message.text",
+              "value": "Hello, how are you today?",
+              "type": "string"
+            },
+            {
+              "id": "p12-2",
+              "name": "message.chat.id",
+              "value": "123456789",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "6931df29-b5d1-4299-9593-2be3af90b7d2",
+      "name": "P12 Sample Voice/Text Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        8470
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ]
+      },
+      "id": "a23d270f-2549-4d71-9916-8fdae4825d83",
+      "name": "P12 Telegram Trigger (Text or Voice)",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        280,
+        8670
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "Text",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "sw12-1",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "Voice",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "sw12-2",
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        }
+      },
+      "id": "22c75445-e6d6-45cc-b1b6-c5336054c285",
+      "name": "P12 Input Switch (Text vs Voice)",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        540,
+        8570
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p12-t1",
+              "name": "text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "da52d124-384f-4e87-a441-eac45db849c7",
+      "name": "P12 Extract Text (Edit Fields)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        8470
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "get",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "download": true
+      },
+      "id": "2d2ecbc6-97bf-4675-8abe-1cc494e8d93f",
+      "name": "P12 Get Voice Binary (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        8670
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe"
+      },
+      "id": "85da44a1-fc49-4c0b-a707-09e4aa111aea",
+      "name": "P12 Transcribe Recording (OpenAI)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1000,
+        8670
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "You are a conversational Voice and Text Assistant. Respond naturally, warmly, and concisely so your response works great both as text and when spoken aloud via Text-to-Speech."
+        }
+      },
+      "id": "46bc3758-0e78-4952-b45d-b789f34e8e7e",
+      "name": "P12 Voice & Text AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1240,
+        8550
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini"
+      },
+      "id": "178b7b51-3a88-4da7-8cb8-8f37bc7f3e00",
+      "name": "P12 OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1240,
+        8770
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "Text",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "sw12-o1",
+                    "leftValue": "={{ $('P12 Input Switch (Text vs Voice)').first().json.message?.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "Voice",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "sw12-o2",
+                    "leftValue": "={{ $('P12 Input Switch (Text vs Voice)').first().json.message?.voice?.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        }
+      },
+      "id": "97884c52-ef9d-417a-abf0-c8bd686299c5",
+      "name": "P12 Output Switch (Text vs Voice Reply)",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1560,
+        8550
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "123456789",
+        "text": "={{ $json.output }}"
+      },
+      "id": "e7bdc97e-b249-47d1-831a-96721ac35def",
+      "name": "P12 Send Text Reply (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1860,
+        8450
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "generate",
+        "input": "={{ $json.output }}"
+      },
+      "id": "a78f3235-1157-4bbb-80f0-762c5fff4700",
+      "name": "P12 Generate Audio TTS (OpenAI)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1860,
+        8670
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "123456789",
+        "binaryData": true
+      },
+      "id": "99521606-43f4-44a2-b572-b90a561d546f",
+      "name": "P12 Send Audio Reply (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2120,
+        8670
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 13: Bulk 1,000+ AI Image Generation Loop Automation\n**Transcript (07:06:44 - 07:35:52)**: Triggered via Manual Trigger, Schedule Trigger (1:00 AM), or Dashboard Webhook. Reads up to 1,000+ image prompts from Google Sheets (`1K Photo`), iterates one-by-one using `Loop Over Items (Split in Batches)` to prevent rate-limit crashes, generates high-resolution images via OpenAI Image Generation (`gpt-image-1`), uploads each image to the `1K Photo` Google Drive folder, and loops back until all prompts are completed.",
+        "height": 620,
+        "width": 2200,
+        "color": 5
+      },
+      "id": "b4a1e879-9feb-462b-9e3c-dd7e00b4d483",
+      "name": "Sticky - Project 13",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        9150
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4035a706-b66b-47f4-b431-dee0e4273493",
+      "name": "Manual Trigger - Project 13: Bulk 1K Image Generator",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        9270
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24,
+              "triggerAtHour": 1
+            }
+          ]
+        }
+      },
+      "id": "f2b81523-8f8a-47fc-a17b-7c3eca8012ca",
+      "name": "P13 Schedule Trigger (1:00 AM Daily)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        60,
+        9430
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bulk-image-generator"
+      },
+      "id": "8a889342-22e5-450d-94d6-0ea26a5e1bd9",
+      "name": "P13 Dashboard Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        60,
+        9590
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "1k-photo-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        }
+      },
+      "id": "cf410faf-a5b7-4d20-8469-3f1f50cacd37",
+      "name": "P13 Read 1,000 Prompts (1K Photo Sheet)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        360,
+        9410
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "f39e0c11-7760-401f-ad94-8f28f9147828",
+      "name": "P13 Loop Over Prompts (1 by 1)",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        9410
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "generate",
+        "prompt": "={{ $json.Prompt || 'A 4K HD DSLR photo of a fresh red apple with a soft green bokeh background' }}"
+      },
+      "id": "d4937bd9-b5f2-4419-9fcf-66390ca537bb",
+      "name": "P13 Generate Image (OpenAI Image Model)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        980,
+        9430
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "name": "={{ $json.Prompt ? $json.Prompt.slice(0, 40) + '.png' : 'tamim-generated-photo.png' }}",
+        "folderId": {
+          "__rl": true,
+          "value": "1k-photo-drive-folder-id",
+          "mode": "id"
+        }
+      },
+      "id": "08bf3381-b3c8-44d5-a847-c2906a94eb72",
+      "name": "P13 Upload to Google Drive (1K Photo Folder)",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1280,
+        9430
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 14: Business Data Filtering & Targeted Promotional Email Automation\n**Transcript (07:35:54 - 07:49:16)**: Pulls customer records from Customer Datastore & **Airtable** (`Search Records`), cleans fields down to `Name`, `Email`, and `Service` via `Edit Fields`, filters solely for leads requesting `'Website Build'` using an **If Node**, generates a personalized 10% discount offer email via an AI Agent, and sends it through Gmail.",
+        "height": 620,
+        "width": 2300,
+        "color": 6
+      },
+      "id": "7b77098c-ac85-4394-b68d-0cde94a7befd",
+      "name": "Sticky - Project 14",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        9900
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1586e3d3-fe7a-4a73-b1ad-bdf12780e1ec",
+      "name": "Manual Trigger - Project 14: Data Filtering & Promo Email",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        10120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAllPeople"
+      },
+      "id": "fcbc0fe3-0f45-406a-adf5-1ae53d841409",
+      "name": "P14 Get All People (Customer Datastore)",
+      "type": "n8n-nodes-base.n8nTrainingCustomerDatastore",
+      "typeVersion": 1,
+      "position": [
+        280,
+        10120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app_business_leads_base",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "Table 1",
+          "mode": "name"
+        }
+      },
+      "id": "63f743d4-d217-45a0-a81a-d11ccc699782",
+      "name": "P14 Search Client Records (Airtable)",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        520,
+        10120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p14-1",
+              "name": "Name",
+              "value": "={{ $json.Name || 'Tamim Gazi' }}",
+              "type": "string"
+            },
+            {
+              "id": "p14-2",
+              "name": "Email",
+              "value": "={{ $json.Email || 'tamim@example.com' }}",
+              "type": "string"
+            },
+            {
+              "id": "p14-3",
+              "name": "Service",
+              "value": "={{ $json.Service || 'Website Build' }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "c78dcd0c-e43e-4c3b-9bbb-0493ffb8a60b",
+      "name": "P14 Select Name, Email & Service (Edit Fields)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        10120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c14-1",
+              "leftValue": "={{ $json.Service }}",
+              "rightValue": "Website Build",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "ec95ea25-27bf-4d33-8898-887d95ed0abd",
+      "name": "P14 Filter Service == 'Website Build' (If)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        10120
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Name: {{ $json.Name }}\nEmail: {{ $json.Email }}\nRequested Service: {{ $json.Service }}",
+        "options": {
+          "systemMessage": "You are a B2B Sales Copywriter AI Agent. Write a personalized outreach email in Bengali offering a special 10% discount on our Website Build service if they confirm within the next few days."
+        }
+      },
+      "id": "1bbcaca2-dfb2-4132-ad29-077abd576da7",
+      "name": "P14 Personalized Discount Email AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1320,
+        10080
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini"
+      },
+      "id": "b8c4077d-06de-43ba-b369-e20a0851873c",
+      "name": "P14 OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        10300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "sendTo": "={{ $('P14 Select Name, Email & Service (Edit Fields)').first().json.Email }}",
+        "subject": "ওয়েবসাইট বিল্ড সার্ভিসে বিশেষ ১০% ডিসকাউন্ট অফার!",
+        "message": "={{ $json.output }}"
+      },
+      "id": "a997455c-5825-4bb9-9e1b-8db13cd3069d",
+      "name": "P14 Send 10% Discount Email (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1680,
+        10080
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Project 15: Build Your Own SaaS Product (AI Thumbnail Generator Backend)\n**Transcript (07:49:18 - 08:08:55)**: Full SaaS backend for a Lovable / Bolt.new Web App (plus an n8n Form Trigger for local testing). Receives `Image`, `Title` (e.g., `'n8n Basic Tutorial'`), and `Design Type` (`Facebook Thumbnail Design` or `YouTube Thumbnail Design`), uses a Prompt Engineering AI Agent to craft a high-converting thumbnail prompt, generates the thumbnail via OpenAI Image Generation (`gpt-image-1`), and returns the binary image directly to the SaaS frontend via `Respond to Webhook`.",
+        "height": 640,
+        "width": 2200,
+        "color": 4
+      },
+      "id": "ebc956a8-7521-48d7-b967-01c4fb6dd000",
+      "name": "Sticky - Project 15",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        10650
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "428ca2e5-21d9-4daf-a1c6-27fac75e1df4",
+      "name": "Manual Trigger - Project 15: SaaS Thumbnail Generator",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        10750
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p15-1",
+              "name": "Image",
+              "value": "portrait_photo.png",
+              "type": "string"
+            },
+            {
+              "id": "p15-2",
+              "name": "Title",
+              "value": "n8n Basic Tutorial",
+              "type": "string"
+            },
+            {
+              "id": "p15-3",
+              "name": "Design Type",
+              "value": "YouTube Thumbnail Design",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "512b5152-cf90-4d7c-b49b-4bb30c74062e",
+      "name": "P15 Sample SaaS Thumbnail Request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        10750
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Image Generator",
+        "formDescription": "Image Generator - Upload subject photo, enter title, and select thumbnail design type",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Image",
+              "fieldType": "file",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Title",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Design Type",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Facebook Thumbnail Design"
+                  },
+                  {
+                    "option": "YouTube Thumbnail Design"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        }
+      },
+      "id": "ffa16c4b-ea89-4b09-b7bb-8d96f4b37214",
+      "name": "P15 Thumbnail SaaS Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        280,
+        10910
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "saas-thumbnail-generator",
+        "responseMode": "responseNode"
+      },
+      "id": "3ff3ed86-c201-4039-87aa-57a15e5fb89a",
+      "name": "P15 SaaS Frontend Webhook (Lovable / Bolt.new)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        280,
+        11090
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Image Reference: {{ $json.Image || $json.body?.imageUrl }}\nTitle Text: {{ $json.Title || $json.body?.title }}\nDesign Type: {{ $json['Design Type'] || $json.body?.designType }}",
+        "options": {
+          "systemMessage": "You are an expert Visual Prompt Engineer for a SaaS Thumbnail Generator. Using context engineering and prompt engineering, transform the user's Title, Image reference, and Design Type (YouTube 16:9 Thumbnail or Facebook Thumbnail) into a vivid, high-contrast, click-worthy thumbnail generation prompt featuring bold typography for the Title, dramatic rim lighting, and vibrant composition. Output ONLY the final image generation prompt."
+        }
+      },
+      "id": "0b17e1b5-6cd3-437a-bf7e-c769f736cff5",
+      "name": "P15 Thumbnail Prompt Engineer AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        640,
+        10890
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o"
+      },
+      "id": "60002c24-9181-4c2c-b5cb-f65577f2caa4",
+      "name": "P15 OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        11110
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "generate",
+        "prompt": "={{ $json.output }}"
+      },
+      "id": "210fed89-cc72-4b5b-8e5b-aa770fa45a77",
+      "name": "P15 Generate Thumbnail Image (OpenAI)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1020,
+        10890
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "inputDataFieldName": "data"
+      },
+      "id": "ca6cd213-6739-4ff4-ba57-33a5d7dc7c83",
+      "name": "P15 Return Binary Thumbnail to SaaS (Respond to Webhook)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        10890
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger - Project 1: Doctor Chatbot": {
+      "main": [
+        [
+          {
+            "node": "P1 Sample Patient Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P1 Sample Patient Input": {
+      "main": [
+        [
+          {
+            "node": "P1 Doctor AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P1 Chat Trigger (Public Doctor Chat)": {
+      "main": [
+        [
+          {
+            "node": "P1 Doctor AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P1 OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P1 Doctor AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P1 Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "P1 Doctor AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 2: Facebook Automation": {
+      "main": [
+        [
+          {
+            "node": "P2 Sample FB Messenger Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P2 Sample FB Messenger Payload": {
+      "main": [
+        [
+          {
+            "node": "P2 FB Sales AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P2 Facebook Webhook (GET & POST)": {
+      "main": [
+        [
+          {
+            "node": "P2 Verify Meta Hub Token (If)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "P2 FB Sales AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P2 Verify Meta Hub Token (If)": {
+      "main": [
+        [
+          {
+            "node": "P2 Respond Hub Challenge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P2 Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P2 FB Sales AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P2 Simple Memory (Sender ID)": {
+      "ai_memory": [
+        [
+          {
+            "node": "P2 FB Sales AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P2 Sheet Tool: Product": {
+      "ai_tool": [
+        [
+          {
+            "node": "P2 FB Sales AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P2 Sheet Tool: FAQ": {
+      "ai_tool": [
+        [
+          {
+            "node": "P2 FB Sales AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P2 Sheet Tool: Order (Append)": {
+      "ai_tool": [
+        [
+          {
+            "node": "P2 FB Sales AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P2 FB Sales AI Agent": {
+      "main": [
+        [
+          {
+            "node": "P2 Send FB Reply (Graph API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 3: WhatsApp Automation": {
+      "main": [
+        [
+          {
+            "node": "P3 Sample WhatsApp Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P3 Sample WhatsApp Payload": {
+      "main": [
+        [
+          {
+            "node": "P3 WhatsApp AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P3 WhatsApp Webhook (WaSender)": {
+      "main": [
+        [
+          {
+            "node": "P3 WhatsApp AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P3 Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P3 WhatsApp AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P3 Simple Memory (remoteJid)": {
+      "ai_memory": [
+        [
+          {
+            "node": "P3 WhatsApp AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P3 Bazar Sheet: Product": {
+      "ai_tool": [
+        [
+          {
+            "node": "P3 WhatsApp AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P3 Bazar Sheet: FAQ": {
+      "ai_tool": [
+        [
+          {
+            "node": "P3 WhatsApp AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P3 Bazar Sheet: Order (Append)": {
+      "ai_tool": [
+        [
+          {
+            "node": "P3 WhatsApp AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P3 WhatsApp AI Agent": {
+      "main": [
+        [
+          {
+            "node": "P3 Send WhatsApp Reply (WaSender API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 4: Intelligence Force Automation": {
+      "main": [
+        [
+          {
+            "node": "P4 Sample Incident Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P4 Sample Incident Report": {
+      "main": [
+        [
+          {
+            "node": "P4 Log Incident to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P4 Incident Form Trigger (তদন্তকারী অভিযোগ দাখিল ফর্ম)": {
+      "main": [
+        [
+          {
+            "node": "P4 Log Incident to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P4 Log Incident to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "P4 Intelligence Response AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P4 OpenAI GPT-4o Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P4 Intelligence Response AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P4 Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "P4 Intelligence Response AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P4 Send Emergency Dispatch Email (Gmail Tool)": {
+      "ai_tool": [
+        [
+          {
+            "node": "P4 Intelligence Response AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 5: Stock Market Analysis": {
+      "main": [
+        [
+          {
+            "node": "P5 Sample Stock Ticker (AAPL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P5 Sample Stock Ticker (AAPL)": {
+      "main": [
+        [
+          {
+            "node": "P5 Stock Market Analyst AI Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "P5 Set Stock Ticker (Edit Fields)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P5 Telegram Trigger (Stock Query)": {
+      "main": [
+        [
+          {
+            "node": "P5 Stock Market Analyst AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P5 Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P5 Stock Market Analyst AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P5 Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "P5 Stock Market Analyst AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P5 Tool: get_stock_chart (Sub-Workflow)": {
+      "ai_tool": [
+        [
+          {
+            "node": "P5 Stock Market Analyst AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P5 Stock Market Analyst AI Agent": {
+      "main": [
+        [
+          {
+            "node": "P5 Format Output (Code Node)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P5 Format Output (Code Node)": {
+      "main": [
+        [
+          {
+            "node": "P5 Send Stock Analysis (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P5 Sub-Workflow Trigger (When Executed by Another Workflow)": {
+      "main": [
+        [
+          {
+            "node": "P5 Set Stock Ticker (Edit Fields)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P5 Set Stock Ticker (Edit Fields)": {
+      "main": [
+        [
+          {
+            "node": "P5 Fetch Candlestick Chart (Chart-IMG API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P5 Fetch Candlestick Chart (Chart-IMG API)": {
+      "main": [
+        [
+          {
+            "node": "P5 Analyze Chart Image (Gemini Vision)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P5 Analyze Chart Image (Gemini Vision)": {
+      "main": [
+        [
+          {
+            "node": "P5 Send Chart Photo (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P5 Send Chart Photo (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "P5 Return Chart Analysis (Edit Fields)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 6: Multi-Platform Lead Gen": {
+      "main": [
+        [
+          {
+            "node": "P6 Sample Lead Search Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P6 Sample Lead Search Input": {
+      "main": [
+        [
+          {
+            "node": "P6 Scrape Leads via Apify (Google Search Scraper)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P6 Lead Search Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "P6 Scrape Leads via Apify (Google Search Scraper)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P6 Scrape Leads via Apify (Google Search Scraper)": {
+      "main": [
+        [
+          {
+            "node": "P6 Structure & Clean Leads (Code Node)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P6 Structure & Clean Leads (Code Node)": {
+      "main": [
+        [
+          {
+            "node": "P6 Append Leads to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 7: Social Media Auto-Post": {
+      "main": [
+        [
+          {
+            "node": "P7 Sample Post Idea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P7 Sample Post Idea": {
+      "main": [
+        [
+          {
+            "node": "P7 Multi-Platform Caption Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P7 Content Idea Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "P7 Multi-Platform Caption Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P7 Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P7 Multi-Platform Caption Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P7 Multi-Platform Caption Extractor": {
+      "main": [
+        [
+          {
+            "node": "P7 Auto-Post to Facebook (Upload-Post)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "P7 Auto-Post to X / Twitter (Upload-Post)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "P7 Auto-Post to LinkedIn (Upload-Post)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 8: CEO Voice Command Agent": {
+      "main": [
+        [
+          {
+            "node": "P8 Sample Transcribed Voice Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P8 Sample Transcribed Voice Command": {
+      "main": [
+        [
+          {
+            "node": "P8 Executive Assistant AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P8 Telegram Voice Trigger": {
+      "main": [
+        [
+          {
+            "node": "P8 Telegram Get Voice File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P8 Telegram Get Voice File": {
+      "main": [
+        [
+          {
+            "node": "P8 OpenAI Transcribe Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P8 OpenAI Transcribe Voice": {
+      "main": [
+        [
+          {
+            "node": "P8 Executive Assistant AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P8 OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P8 Executive Assistant AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P8 Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "P8 Executive Assistant AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P8 Employee Contact Sheet (List)": {
+      "ai_tool": [
+        [
+          {
+            "node": "P8 Executive Assistant AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P8 Send Official Email (Gmail Tool)": {
+      "ai_tool": [
+        [
+          {
+            "node": "P8 Executive Assistant AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P8 Executive Assistant AI Agent": {
+      "main": [
+        [
+          {
+            "node": "P8 Confirm Action on Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 9: Business Chatbot with Fallback": {
+      "main": [
+        [
+          {
+            "node": "P9 Sample Customer Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P9 Sample Customer Chat": {
+      "main": [
+        [
+          {
+            "node": "P9 Farhan Store AI Agent (With Fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P9 Website Chat Trigger (Farhan Store)": {
+      "main": [
+        [
+          {
+            "node": "P9 Farhan Store AI Agent (With Fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P9 Primary Model: OpenAI GPT-4o-Mini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P9 Farhan Store AI Agent (With Fallback)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P9 Fallback Model: Google Gemini Flash": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P9 Farhan Store AI Agent (With Fallback)",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "P9 Simple Memory (20 Context Length)": {
+      "ai_memory": [
+        [
+          {
+            "node": "P9 Farhan Store AI Agent (With Fallback)",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P9 Sheet Tool: Product Information": {
+      "ai_tool": [
+        [
+          {
+            "node": "P9 Farhan Store AI Agent (With Fallback)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P9 Sheet Tool: Order List (Append)": {
+      "ai_tool": [
+        [
+          {
+            "node": "P9 Farhan Store AI Agent (With Fallback)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P9 Sheet Tool: FAQ": {
+      "ai_tool": [
+        [
+          {
+            "node": "P9 Farhan Store AI Agent (With Fallback)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 10: Combined FB & WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "P10 Sample FB Message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "P10 Sample WhatsApp Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 Sample FB Message": {
+      "main": [
+        [
+          {
+            "node": "P10 Facebook AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 Sample WhatsApp Message": {
+      "main": [
+        [
+          {
+            "node": "P10 WhatsApp AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 FB Webhook (GET & POST)": {
+      "main": [
+        [
+          {
+            "node": "P10 FB Verify Token (If)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "P10 Facebook AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 FB Verify Token (If)": {
+      "main": [
+        [
+          {
+            "node": "P10 FB Respond Challenge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 WhatsApp Webhook (POST)": {
+      "main": [
+        [
+          {
+            "node": "P10 WhatsApp AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 Shared OpenAI GPT-4o Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P10 Facebook AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "P10 WhatsApp AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 FB Memory (Sender ID)": {
+      "ai_memory": [
+        [
+          {
+            "node": "P10 Facebook AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 WA Memory (Key ID)": {
+      "ai_memory": [
+        [
+          {
+            "node": "P10 WhatsApp AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 Shared Calculator Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "P10 Facebook AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "P10 WhatsApp AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 GM Sheet 1: Product": {
+      "ai_tool": [
+        [
+          {
+            "node": "P10 Facebook AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "P10 WhatsApp AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 GM Sheet 2: FAQ": {
+      "ai_tool": [
+        [
+          {
+            "node": "P10 Facebook AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "P10 WhatsApp AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 GM Sheet 3: Order (Append)": {
+      "ai_tool": [
+        [
+          {
+            "node": "P10 Facebook AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "P10 WhatsApp AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 GM Sheet 4: Customer (C)": {
+      "ai_tool": [
+        [
+          {
+            "node": "P10 Facebook AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "P10 WhatsApp AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 GM Sheet 5: Support (S)": {
+      "ai_tool": [
+        [
+          {
+            "node": "P10 Facebook AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "P10 WhatsApp AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 Facebook AI Agent": {
+      "main": [
+        [
+          {
+            "node": "P10 FB Human Delay (10s Wait)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 FB Human Delay (10s Wait)": {
+      "main": [
+        [
+          {
+            "node": "P10 Send FB Messenger Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 WhatsApp AI Agent": {
+      "main": [
+        [
+          {
+            "node": "P10 WA Human Delay (10s Wait)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P10 WA Human Delay (10s Wait)": {
+      "main": [
+        [
+          {
+            "node": "P10 Send WhatsApp Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 11: Telegram AI Agent": {
+      "main": [
+        [
+          {
+            "node": "P11 Sample Telegram Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P11 Sample Telegram Message": {
+      "main": [
+        [
+          {
+            "node": "P11 Telegram Personal AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P11 Telegram Message Trigger": {
+      "main": [
+        [
+          {
+            "node": "P11 Telegram Personal AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P11 OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P11 Telegram Personal AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P11 Simple Memory (Chat ID)": {
+      "ai_memory": [
+        [
+          {
+            "node": "P11 Telegram Personal AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P11 Telegram Personal AI Agent": {
+      "main": [
+        [
+          {
+            "node": "P11 Send Telegram Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 12: Dual Voice & Text Assistant": {
+      "main": [
+        [
+          {
+            "node": "P12 Sample Voice/Text Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P12 Sample Voice/Text Input": {
+      "main": [
+        [
+          {
+            "node": "P12 Input Switch (Text vs Voice)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P12 Telegram Trigger (Text or Voice)": {
+      "main": [
+        [
+          {
+            "node": "P12 Input Switch (Text vs Voice)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P12 Input Switch (Text vs Voice)": {
+      "main": [
+        [
+          {
+            "node": "P12 Extract Text (Edit Fields)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "P12 Get Voice Binary (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P12 Extract Text (Edit Fields)": {
+      "main": [
+        [
+          {
+            "node": "P12 Voice & Text AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P12 Get Voice Binary (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "P12 Transcribe Recording (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P12 Transcribe Recording (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "P12 Voice & Text AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P12 OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P12 Voice & Text AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P12 Voice & Text AI Agent": {
+      "main": [
+        [
+          {
+            "node": "P12 Output Switch (Text vs Voice Reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P12 Output Switch (Text vs Voice Reply)": {
+      "main": [
+        [
+          {
+            "node": "P12 Send Text Reply (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "P12 Generate Audio TTS (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P12 Generate Audio TTS (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "P12 Send Audio Reply (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 13: Bulk 1K Image Generator": {
+      "main": [
+        [
+          {
+            "node": "P13 Read 1,000 Prompts (1K Photo Sheet)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P13 Schedule Trigger (1:00 AM Daily)": {
+      "main": [
+        [
+          {
+            "node": "P13 Read 1,000 Prompts (1K Photo Sheet)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P13 Dashboard Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "P13 Read 1,000 Prompts (1K Photo Sheet)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P13 Read 1,000 Prompts (1K Photo Sheet)": {
+      "main": [
+        [
+          {
+            "node": "P13 Loop Over Prompts (1 by 1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P13 Loop Over Prompts (1 by 1)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "P13 Generate Image (OpenAI Image Model)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P13 Generate Image (OpenAI Image Model)": {
+      "main": [
+        [
+          {
+            "node": "P13 Upload to Google Drive (1K Photo Folder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P13 Upload to Google Drive (1K Photo Folder)": {
+      "main": [
+        [
+          {
+            "node": "P13 Loop Over Prompts (1 by 1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 14: Data Filtering & Promo Email": {
+      "main": [
+        [
+          {
+            "node": "P14 Get All People (Customer Datastore)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P14 Get All People (Customer Datastore)": {
+      "main": [
+        [
+          {
+            "node": "P14 Search Client Records (Airtable)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P14 Search Client Records (Airtable)": {
+      "main": [
+        [
+          {
+            "node": "P14 Select Name, Email & Service (Edit Fields)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P14 Select Name, Email & Service (Edit Fields)": {
+      "main": [
+        [
+          {
+            "node": "P14 Filter Service == 'Website Build' (If)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P14 Filter Service == 'Website Build' (If)": {
+      "main": [
+        [
+          {
+            "node": "P14 Personalized Discount Email AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P14 OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P14 Personalized Discount Email AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P14 Personalized Discount Email AI Agent": {
+      "main": [
+        [
+          {
+            "node": "P14 Send 10% Discount Email (Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger - Project 15: SaaS Thumbnail Generator": {
+      "main": [
+        [
+          {
+            "node": "P15 Sample SaaS Thumbnail Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P15 Sample SaaS Thumbnail Request": {
+      "main": [
+        [
+          {
+            "node": "P15 Thumbnail Prompt Engineer AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P15 Thumbnail SaaS Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "P15 Thumbnail Prompt Engineer AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P15 SaaS Frontend Webhook (Lovable / Bolt.new)": {
+      "main": [
+        [
+          {
+            "node": "P15 Thumbnail Prompt Engineer AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P15 OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "P15 Thumbnail Prompt Engineer AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P15 Thumbnail Prompt Engineer AI Agent": {
+      "main": [
+        [
+          {
+            "node": "P15 Generate Thumbnail Image (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P15 Generate Thumbnail Image (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "P15 Return Binary Thumbnail to SaaS (Respond to Webhook)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1304950f-594c-446b-abc9-9cbd7ac98d11",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "02dd9f3c-af38-4586-a5c5-762b02408ca3"
+  },
+  "tags": [
+    {
+      "name": "AI Automation Course"
+    },
+    {
+      "name": "15 Projects Bundle"
+    }
+  ]
+}

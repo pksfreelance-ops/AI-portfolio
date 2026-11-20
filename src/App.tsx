@@ -1,0 +1,103 @@
+import React, { useState, useEffect } from 'react';
+import { Preloader } from './components/Preloader';
+import { CustomCursor } from './components/CustomCursor';
+import { ScrollProgress } from './components/ScrollProgress';
+import { BackgroundMesh } from './components/BackgroundMesh';
+import { Navbar } from './components/Navbar';
+import { Hero } from './components/Hero';
+import { Marquee } from './components/Marquee';
+import { About } from './components/About';
+import { Skills } from './components/Skills';
+import { Services } from './components/Services';
+import { Projects } from './components/Projects';
+import { Experience } from './components/Experience';
+import { Process } from './components/Process';
+import { Testimonials } from './components/Testimonials';
+import { CtaBanner } from './components/CtaBanner';
+import { Contact } from './components/Contact';
+import { Footer } from './components/Footer';
+import { useLenis } from './hooks/useLenis';
+
+export const App: React.FC = () => {
+  const [preloaderComplete, setPreloaderComplete] = useState(false);
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+
+  // Initialize Lenis smooth scroll
+  useLenis();
+
+  // Apply dark/light class to root
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+      root.classList.remove('light');
+    } else {
+      root.classList.add('light');
+      root.classList.remove('dark');
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  return (
+    <div className={`relative min-h-screen ${theme === 'dark' ? 'bg-[#050510] text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
+      {/* 1. Cinematic Preloader */}
+      <Preloader onComplete={() => setPreloaderComplete(true)} />
+
+      {/* 2. Custom Magnetic Trailing Cursor */}
+      <CustomCursor />
+
+      {/* 3. Gradient Scroll Progress Bar */}
+      <ScrollProgress />
+
+      {/* 4. Ambient Particle Canvas & Aurora Mesh Background */}
+      <BackgroundMesh />
+
+      {/* 5. Floating Glass Pill Navbar */}
+      <Navbar theme={theme} onToggleTheme={toggleTheme} />
+
+      {/* Main Content Layout */}
+      <main className="relative z-10">
+        {/* Section 1: Hero */}
+        <Hero ready={preloaderComplete} />
+
+        {/* Section 2: Infinite Marquee */}
+        <Marquee />
+
+        {/* Section 3: About Bento Grid */}
+        <About />
+
+        {/* Section 4: Skills & Tech Marquee */}
+        <Skills />
+
+        {/* Section 5: Services & Offerings */}
+        <Services />
+
+        {/* Section 6: Projects & Workflow Architecture */}
+        <Projects />
+
+        {/* Section 7: Experience & Education Timeline */}
+        <Experience />
+
+        {/* Section 8: Process (How I Work) */}
+        <Process />
+
+        {/* Section 9: Testimonials */}
+        <Testimonials />
+
+        {/* Section 10: CTA Banner */}
+        <CtaBanner />
+
+        {/* Section 11: Contact Form & Channels */}
+        <Contact />
+      </main>
+
+      {/* Section 12: Footer */}
+      <Footer />
+    </div>
+  );
+};
+
+export default App;
