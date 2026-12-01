@@ -16,6 +16,10 @@ import { Testimonials } from './components/Testimonials';
 import { CtaBanner } from './components/CtaBanner';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
+import { AuthProvider } from './contexts/AuthContext';
+import { AuthModal } from './components/AuthModal';
+import { DoctorChatbotDemo } from './components/DoctorChatbotDemo';
+import { AdminDashboardModal } from './components/AdminDashboardModal';
 import { useLenis } from './hooks/useLenis';
 
 export const App: React.FC = () => {
@@ -42,61 +46,68 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className={`relative min-h-screen ${theme === 'dark' ? 'bg-[#050510] text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
-      {/* 1. Cinematic Preloader */}
-      <Preloader onComplete={() => setPreloaderComplete(true)} />
+    <AuthProvider>
+      <div className={`relative min-h-screen ${theme === 'dark' ? 'bg-[#050510] text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
+        {/* 1. Cinematic Preloader */}
+        <Preloader onComplete={() => setPreloaderComplete(true)} />
 
-      {/* 2. Custom Magnetic Trailing Cursor */}
-      <CustomCursor />
+        {/* 2. Custom Magnetic Trailing Cursor */}
+        <CustomCursor />
 
-      {/* 3. Gradient Scroll Progress Bar */}
-      <ScrollProgress />
+        {/* 3. Gradient Scroll Progress Bar */}
+        <ScrollProgress />
 
-      {/* 4. Ambient Particle Canvas & Aurora Mesh Background */}
-      <BackgroundMesh />
+        {/* 4. Ambient Particle Canvas & Aurora Mesh Background */}
+        <BackgroundMesh />
 
-      {/* 5. Floating Glass Pill Navbar */}
-      <Navbar theme={theme} onToggleTheme={toggleTheme} />
+        {/* 5. Floating Glass Pill Navbar */}
+        <Navbar theme={theme} onToggleTheme={toggleTheme} />
 
-      {/* Main Content Layout */}
-      <main className="relative z-10">
-        {/* Section 1: Hero */}
-        <Hero ready={preloaderComplete} />
+        {/* Main Content Layout */}
+        <main className="relative z-10">
+          {/* Section 1: Hero */}
+          <Hero ready={preloaderComplete} />
 
-        {/* Section 2: Infinite Marquee */}
-        <Marquee />
+          {/* Section 2: Infinite Marquee */}
+          <Marquee />
 
-        {/* Section 3: About Bento Grid */}
-        <About />
+          {/* Section 3: About Bento Grid */}
+          <About />
 
-        {/* Section 4: Skills & Tech Marquee */}
-        <Skills />
+          {/* Section 4: Skills & Tech Marquee */}
+          <Skills />
 
-        {/* Section 5: Services & Offerings */}
-        <Services />
+          {/* Section 5: Services & Offerings */}
+          <Services />
 
-        {/* Section 6: Projects & Workflow Architecture */}
-        <Projects />
+          {/* Section 6: Projects & Workflow Architecture */}
+          <Projects />
 
-        {/* Section 7: Experience & Education Timeline */}
-        <Experience />
+          {/* Section 7: Experience & Education Timeline */}
+          <Experience />
 
-        {/* Section 8: Process (How I Work) */}
-        <Process />
+          {/* Section 8: Process (How I Work) */}
+          <Process />
 
-        {/* Section 9: Testimonials */}
-        <Testimonials />
+          {/* Section 9: Testimonials */}
+          <Testimonials />
 
-        {/* Section 10: CTA Banner */}
-        <CtaBanner />
+          {/* Section 10: CTA Banner */}
+          <CtaBanner />
 
-        {/* Section 11: Contact Form & Channels */}
-        <Contact />
-      </main>
+          {/* Section 11: Contact Form & Channels */}
+          <Contact />
+        </main>
 
-      {/* Section 12: Footer */}
-      <Footer />
-    </div>
+        {/* Section 12: Footer */}
+        <Footer />
+
+        {/* Interactive Auth, Live AI Demo & Admin Portals */}
+        <AuthModal />
+        <DoctorChatbotDemo />
+        <AdminDashboardModal />
+      </div>
+    </AuthProvider>
   );
 };
 

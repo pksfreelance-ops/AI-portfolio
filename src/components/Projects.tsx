@@ -2,12 +2,14 @@ import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { projects, ProjectItem } from '../data';
 import { getIcon } from '../utils/icons';
+import { useAuth } from '../contexts/AuthContext';
 
 // 3D Tilt Card wrapper for Project Card
 const ProjectCard: React.FC<{
   project: ProjectItem;
   onOpenModal: (project: ProjectItem) => void;
-}> = ({ project, onOpenModal }) => {
+  onOpenDemo: (project: ProjectItem) => void;
+}> = ({ project, onOpenModal, onOpenDemo }) => {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -59,12 +61,19 @@ const ProjectCard: React.FC<{
           </span>
         </div>
 
-        {/* Featured Star */}
-        {project.featured && (
-          <div className="absolute top-4 right-4 z-10 flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold text-cyan-300 bg-cyan-950/80 backdrop-blur-md border border-cyan-400/30">
-            {getIcon('Sparkles', { size: 12 })}
-            <span>Featured</span>
+        {/* Live Demo / Featured Badge */}
+        {project.demoAvailable ? (
+          <div className="absolute top-4 right-4 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold text-emerald-300 bg-emerald-950/90 backdrop-blur-md border border-emerald-400/40 shadow-lg">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+            <span>{project.demoBadge || 'Live Demo'}</span>
           </div>
+        ) : (
+          project.featured && (
+            <div className="absolute top-4 right-4 z-10 flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold text-cyan-300 bg-cyan-950/80 backdrop-blur-md border border-cyan-400/30">
+              {getIcon('Sparkles', { size: 12 })}
+              <span>Featured</span>
+            </div>
+          )
         )}
       </div>
 
@@ -82,7 +91,7 @@ const ProjectCard: React.FC<{
 
         <div>
           {/* Key Metrics Badges */}
-          <div className="grid grid-cols-2 gap-2 mb-6">
+          <div className="grid grid-cols-2 gap-2 mb-5">
             {project.metrics.slice(0, 2).map((m, idx) => (
               <div
                 key={idx}
@@ -93,6 +102,22 @@ const ProjectCard: React.FC<{
               </div>
             ))}
           </div>
+
+          {/* Interactive Live Demo CTA if available */}
+          {project.demoAvailable && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenDemo(project);
+              }}
+              className="w-full mb-4 py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 text-white font-mono text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-purple-600/25 hover:opacity-95 transition-opacity cursor-pointer"
+            >
+              {getIcon('Bot', { size: 15 })}
+              <span>Test Live Chatbot (5 Free SMS)</span>
+              {getIcon('ArrowRight', { size: 14 })}
+            </button>
+          )}
 
           {/* Tools & Arrow Button */}
           <div className="pt-4 border-t border-white/5 flex items-center justify-between">
@@ -129,6 +154,7 @@ const ProjectCard: React.FC<{
 export const Projects: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [activeModalProject, setActiveModalProject] = useState<ProjectItem | null>(null);
+  const { user, openAuthModal, openDemoModal } = useAuth();
 
   const categories = [
     'All',
@@ -144,11 +170,12 @@ export const Projects: React.FC = () => {
       : projects.filter((p) => p.category === selectedCategory);
 
   const featuredProjects = projects.filter((p) => p.featured);
+  const liveDemoProject = projects.find((p) => p.demoAvailable);
 
   return (
     <section id="projects" className="py-24 px-4 sm:px-6 lg:px-12 relative max-w-7xl mx-auto">
       {/* Section Header */}
-      <div className="mb-14">
+      <div className="mb-10">
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -168,9 +195,58 @@ export const Projects: React.FC = () => {
           Production-Grade <span className="text-gradient">AI Automations</span>
         </motion.h2>
         <p className="text-slate-400 text-sm sm:text-base mt-3 max-w-2xl">
-          Derived directly from 15 industry-grade n8n and LangChain deployments. Click any card to explore full workflow blueprints and logic.
+          Derived directly from 15 industry-grade n8n and LangChain deployments. Click any card to explore full workflow blueprints or test live AI demos.
         </p>
       </div>
+
+      {/* Live Demo Trial Highlight Banner */}
+      {liveDemoProject && (
+        <div className="mb-14 p-5 sm:p-6 rounded-3xl glass-panel-glow border border-emerald-500/30 bg-gradient-to-r from-emerald-950/35 via-slate-950/80 to-purple-950/35 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 flex items-center justify-center shrink-0">
+              {getIcon('Stethoscope', { size: 22 })}
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-mono font-bold text-emerald-300 uppercase tracking-wider">
+                  LIVE INTERACTIVE SANDBOX
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">
+                  5 Free SMS Trial
+                </span>
+              </div>
+              <h3 className="font-display font-bold text-lg text-white mt-0.5">
+                {liveDemoProject.title}
+              </h3>
+              <p className="text-xs text-slate-300 mt-0.5">
+                {user
+                  ? 'আপনার একাউন্ট লগইন করা আছে — এখনই সরাসরি বাংলা বা ইংরেজিতে ডক্টর এআই টেস্ট করুন।'
+                  : 'Gmail OAuth বা সিম্পল একাউন্ট দিয়ে লগইন করে ৫টি ফ্রি মেসেজ টেস্ট করুন।'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+            {!user && (
+              <button
+                type="button"
+                onClick={() => openAuthModal('login')}
+                className="px-4 py-2.5 rounded-xl glass-panel border border-white/15 text-xs font-mono font-bold text-slate-200 hover:text-white cursor-pointer"
+              >
+                Login / Sign Up
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => openDemoModal(liveDemoProject)}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-purple-600 text-white font-mono text-xs font-bold shadow-lg flex items-center gap-2 hover:opacity-95 transition-opacity cursor-pointer"
+            >
+              {getIcon('Bot', { size: 15 })}
+              <span>Launch Live Demo</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Featured Showcase Horizontal Rail */}
       <div className="mb-16">
@@ -203,6 +279,11 @@ export const Projects: React.FC = () => {
                 <span className="absolute bottom-3 left-3 text-[11px] font-mono px-2.5 py-1 rounded-md bg-slate-900/90 text-cyan-300 border border-cyan-400/30">
                   {proj.category}
                 </span>
+                {proj.demoAvailable && (
+                  <span className="absolute top-3 right-3 text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-400/40">
+                    LIVE DEMO
+                  </span>
+                )}
               </div>
               <h4 className="font-display font-bold text-lg text-white group-hover:text-cyan-300 transition-colors line-clamp-1 mb-1">
                 {proj.title}
@@ -211,7 +292,7 @@ export const Projects: React.FC = () => {
                 {proj.shortDescription}
               </p>
               <div className="flex items-center justify-between text-xs font-mono text-purple-400 pt-2 border-t border-white/5">
-                <span>Inspect Pipeline</span>
+                <span>{proj.demoAvailable ? 'Test Live / Inspect' : 'Inspect Pipeline'}</span>
                 {getIcon('ChevronRight', { size: 14 })}
               </div>
             </div>
@@ -227,7 +308,7 @@ export const Projects: React.FC = () => {
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`relative px-5 py-2.5 rounded-full text-xs sm:text-sm font-mono transition-colors ${
+              className={`relative px-5 py-2.5 rounded-full text-xs sm:text-sm font-mono transition-colors cursor-pointer ${
                 isSelected ? 'text-white font-bold' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -252,6 +333,7 @@ export const Projects: React.FC = () => {
               key={project.id}
               project={project}
               onOpenModal={setActiveModalProject}
+              onOpenDemo={openDemoModal}
             />
           ))}
         </AnimatePresence>
@@ -281,7 +363,7 @@ export const Projects: React.FC = () => {
               {/* Close Button */}
               <button
                 onClick={() => setActiveModalProject(null)}
-                className="absolute top-6 right-6 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors"
+                className="absolute top-6 right-6 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
                 aria-label="Close modal"
               >
                 {getIcon('X', { size: 20 })}
@@ -289,9 +371,17 @@ export const Projects: React.FC = () => {
 
               {/* Modal Header */}
               <div className="mb-6">
-                <span className="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold text-cyan-300 bg-cyan-950/80 border border-cyan-400/30 mb-3">
-                  {activeModalProject.category}
-                </span>
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <span className="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold text-cyan-300 bg-cyan-950/80 border border-cyan-400/30">
+                    {activeModalProject.category}
+                  </span>
+                  {activeModalProject.demoAvailable && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-400/30">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                      {activeModalProject.demoBadge || 'Live Demo'}
+                    </span>
+                  )}
+                </div>
                 <h3 className="font-display font-extrabold text-2xl sm:text-4xl text-white mb-1">
                   {activeModalProject.title}
                 </h3>
@@ -375,6 +465,21 @@ export const Projects: React.FC = () => {
 
               {/* Actions */}
               <div className="pt-6 border-t border-white/10 flex flex-wrap gap-4">
+                {activeModalProject.demoAvailable && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const proj = activeModalProject;
+                      setActiveModalProject(null);
+                      openDemoModal(proj);
+                    }}
+                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-purple-600 font-bold text-sm text-white shadow-lg flex items-center gap-2 hover:opacity-95 transition-opacity cursor-pointer"
+                  >
+                    {getIcon('Bot', { size: 16 })}
+                    <span>Launch Live AI Demo (5 Free SMS)</span>
+                  </button>
+                )}
+
                 <a
                   href="#contact"
                   onClick={() => setActiveModalProject(null)}
@@ -384,7 +489,7 @@ export const Projects: React.FC = () => {
                 </a>
                 <button
                   onClick={() => setActiveModalProject(null)}
-                  className="px-6 py-3 rounded-xl glass-panel text-slate-300 hover:text-white text-sm font-semibold transition-colors"
+                  className="px-6 py-3 rounded-xl glass-panel text-slate-300 hover:text-white text-sm font-semibold transition-colors cursor-pointer"
                 >
                   Close Window
                 </button>

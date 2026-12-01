@@ -94,6 +94,8 @@ export interface ProjectItem {
   tools: string[];
   highlights: string[];
   workflowDetails: string;
+  demoAvailable?: boolean;
+  demoBadge?: string;
   liveUrl?: string;
   githubUrl?: string;
 }
@@ -429,6 +431,8 @@ export const projects: ProjectItem[] = [
     fullDescription: "Constructed using n8n and LangChain, this system features a public Chat Trigger and a Manual Trigger with sample Bengali patient complaints ('আমার পেটে ব্যথা, আমি ভালো নাই রে ভাই'). It listens attentively to symptoms, asks clarifying clinical questions regarding duration and severity, provides safe primary health guidance, and routes patients to medical specialists.",
     image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80",
     featured: true,
+    demoAvailable: true,
+    demoBadge: "Live Demo • 5 Free SMS",
     metrics: [
       { label: "Language", value: "Bengali / Banglish / EN" },
       { label: "Memory Window", value: "10 Context Turns" },
