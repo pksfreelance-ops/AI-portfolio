@@ -312,3 +312,10 @@ GRANT EXECUTE ON FUNCTION public.consume_demo_credit(UUID, TEXT) TO service_role
 
 REVOKE ALL ON FUNCTION public.refund_demo_credit(UUID, TEXT) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.refund_demo_credit(UUID, TEXT) TO service_role;
+
+-- Explicit table grants for Data API exposure (all row access controlled by RLS)
+GRANT SELECT, UPDATE ON public.profiles TO authenticated;
+GRANT SELECT ON public.demo_usage TO authenticated;
+GRANT SELECT ON public.demo_messages TO authenticated;
+GRANT INSERT ON public.contact_inquiries TO anon, authenticated;
+GRANT SELECT, UPDATE ON public.contact_inquiries TO authenticated;
