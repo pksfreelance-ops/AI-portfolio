@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 declare const process: { env: Record<string, string | undefined> };
 
 const DEFAULT_N8N_WEBHOOK_URL =
-  'https://guss005.app.n8n.cloud/webhook-test/57fd804b-028a-468b-a1ba-acb68ae5ddc9';
+  'https://guss005.app.n8n.cloud/webhook/medical-ai-assistant';
 const DEFAULT_PROJECT_ID = 'doctor-ai-chatbot';
 const MAX_MESSAGE_LENGTH = 2000;
 
