@@ -1,0 +1,413 @@
+import type { ProjectItem } from './types';
+
+export const projects: ProjectItem[] = [
+  {
+    id: "doctor-ai-chatbot",
+    title: "Bengali Doctor AI & Medical Support Chatbot",
+    subtitle: "Empathetic Healthcare Triage Agent in Bengali & English",
+    category: "AI Agents",
+    complexity: "Advanced",
+    shortDescription: "An empathetic AI healthcare triage assistant powered by OpenAI GPT-5.4, Google Sheets treatment & weightage lookup tools, and 30-turn LangChain memory over a live POST webhook.",
+    fullDescription: "Constructed on n8n and LangChain for live Bengali, Banglish, and English patient triage via a production POST webhook (/webhook/medical-ai-assistant). Powered by OpenAI GPT-5.4 with a 30-turn Window Buffer Memory keyed per session, the agent dynamically queries two live Google Sheets knowledge tools—Lookup Treatment Database and Lookup Weightage Rules—to evaluate symptoms, ask targeted clinical follow-ups, provide safe primary wellness guidance, and route urgent cases to specialists.",
+    image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80",
+    featured: true,
+    demoAvailable: true,
+    demoBadge: "Live Demo • 5 Free SMS",
+    metrics: [
+      { label: "Language", value: "Bengali / Banglish / EN" },
+      { label: "Memory Window", value: "30 Context Turns" },
+      { label: "Model", value: "OpenAI GPT-5.4" },
+      { label: "Knowledge Tools", value: "2 Live Google Sheets" }
+    ],
+    tools: [
+      "OpenAI GPT-5.4",
+      "n8n LangChain",
+      "POST /webhook/medical-ai-assistant",
+      "Window Buffer Memory (30)",
+      "Lookup Treatment Database",
+      "Lookup Weightage Rules"
+    ],
+    highlights: [
+      "Understands authentic colloquial Bengali, Banglish, and English symptom queries",
+      "Maintains 30 Context Turns via Window Buffer Memory per patient session",
+      "Queries Lookup Treatment Database & Lookup Weightage Rules Google Sheets tools",
+      "Served via live POST webhook (/webhook/medical-ai-assistant) with Supabase quota control"
+    ],
+    workflowDetails: "POST Webhook (/webhook/medical-ai-assistant) -> Extract chatInput & sessionId -> LangChain AI Agent (OpenAI GPT-5.4 + 30-Turn Window Buffer Memory) -> Google Sheets Tools (Lookup Treatment Database & Lookup Weightage Rules) -> Respond to Webhook JSON."
+  },
+  {
+    id: "facebook-sales-agent",
+    title: "Meta Facebook Messenger AI Sales Automation",
+    subtitle: "Complete Page Messenger Webhook & Gemini Sales Agent",
+    category: "Messaging & Social",
+    complexity: "Advanced",
+    shortDescription: "Official Meta Graph API webhook integration connecting Facebook Page Messenger to a Google Gemini 1.5 Flash sales agent with human-like delays.",
+    fullDescription: "A production-ready Meta Developer integration handling GET verification (hub.mode == subscribe & hub.verify_token) and POST message payloads. Incoming buyer inquiries are parsed, sent to a Gemini sales agent, processed through a natural 10-second human typing simulation delay, and dispatched back to Messenger via Meta Graph API.",
+    image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
+    featured: true,
+    metrics: [
+      { label: "Platform", value: "Meta Graph API" },
+      { label: "Uptime", value: "99.9%" },
+      { label: "Human Delay", value: "10s Realistic Wait" },
+      { label: "Model", value: "Gemini 1.5 Flash" }
+    ],
+    tools: ["Meta Webhook", "Google Gemini 1.5", "Meta Graph API", "n8n Wait Node", "Crypto Token Auth"],
+    highlights: [
+      "Official webhook verification handshake and token security",
+      "Accurate lead qualification and automated product recommendations",
+      "Simulated human typing delay to ensure natural interaction",
+      "Instant notification to page administrators for high-intent deals"
+    ],
+    workflowDetails: "Facebook Webhook (GET verify / POST message) -> Switch Event Type -> Extract PSID & Text -> Gemini Sales Agent -> 10s Delay Node -> Meta Graph API POST reply."
+  },
+  {
+    id: "whatsapp-business-engine",
+    title: "WhatsApp Business AI Automation (WaSenderAPI)",
+    subtitle: "Conversational E-Commerce & Google Sheets Live Inventory",
+    category: "Messaging & Social",
+    complexity: "Advanced",
+    shortDescription: "Full WhatsApp automated assistant connected to WaSenderAPI, managing real-time product catalogs, FAQs, and order booking in 3 Google Sheets.",
+    fullDescription: "Connects WhatsApp via WaSenderAPI Webhooks to an AI Agent powered by Google Gemini. Features a persistent memory key (remoteJid) and links directly to a 'Bazar' Google Spreadsheet containing three active sheets: Product catalog, FAQ knowledge base, and automated Order booking logs.",
+    image: "https://images.unsplash.com/photo-1556742049-0a67c5574f73?auto=format&fit=crop&w=1200&q=80",
+    featured: true,
+    metrics: [
+      { label: "Sheets Linked", value: "Product, FAQ, Order" },
+      { label: "Order Logging", value: "100% Automated" },
+      { label: "Session Key", value: "remoteJid Persistence" },
+      { label: "Availability", value: "24/7 Auto-Reply" }
+    ],
+    tools: ["WaSenderAPI", "WhatsApp Webhook", "Google Sheets API", "Gemini 1.5 Flash", "LangChain Memory"],
+    highlights: [
+      "Instant multi-product lookups from live Google Sheets inventory",
+      "Automated order intake with customer name, phone, item & address",
+      "Zero human intervention needed for standard inquiries & confirmations",
+      "Handles both Bengali and English consumer messaging naturally"
+    ],
+    workflowDetails: "WaSender Webhook -> Extract remoteJid & message -> AI Agent with Google Sheets Tools (Search Product, Read FAQ, Append Order) -> WaSender POST API Send."
+  },
+  {
+    id: "cid-incident-reporting",
+    title: "CID Incident Reporting & Dispatch Automation",
+    subtitle: "Emergency Crime & Incident Triage Pipeline",
+    category: "Workflow Automation",
+    complexity: "Standard",
+    shortDescription: "An encrypted automated incident reporting intake with 6 critical data fields, emergency level triage, and multi-channel instant dispatch.",
+    fullDescription: "Built for rapid response operations, this workflow uses an n8n Form Trigger ('তদন্তকারী অভিযোগ দাখিল ফর্ম') capturing phone number, full name, email, incident location, timestamp, and incident description. Automatically assesses urgency, logs to a centralized secure datastore, and triggers emergency alert dispatches.",
+    image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80",
+    featured: false,
+    metrics: [
+      { label: "Fields Processed", value: "6 Verified Fields" },
+      { label: "Dispatch Speed", value: "< 800ms" },
+      { label: "Triage Alert", value: "Priority Flagging" },
+      { label: "Security", value: "Encrypted Payload" }
+    ],
+    tools: ["n8n Form Trigger", "Multi-channel Alert", "Incident Classifier", "Data Datastore", "Bengali Form"],
+    highlights: [
+      "Streamlined Bengali incident submission form for field agents",
+      "Automatic geolocation categorization and urgency tagging",
+      "Real-time dispatch alerts to investigative officers via Email & Telegram",
+      "Audit trail logging with immutable timestamping"
+    ],
+    workflowDetails: "Form Trigger -> Data Validation -> Urgency Classifier -> Incident DB Record -> Telegram Incident Alert + Email Notification."
+  },
+  {
+    id: "stock-market-vision-agent",
+    title: "Stock Market Vision & Analysis Agent",
+    subtitle: "Parent + Sub-Workflow Candlestick Chart Vision Analysis",
+    category: "AI Agents",
+    complexity: "Advanced",
+    shortDescription: "Dual-workflow architecture analyzing stock tickers via Telegram, generating candlestick charts, and utilizing Vision AI to diagnose market setups.",
+    fullDescription: "Receives a stock ticker (e.g., AAPL, MSFT) via Telegram Trigger. The Parent Agent executes a custom sub-workflow tool that pulls chart data, renders visual candlestick graphics, and passes the imagery to a Multimodal Vision LLM to return comprehensive technical indicator and support/resistance summaries.",
+    image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80",
+    featured: true,
+    metrics: [
+      { label: "Architecture", value: "Parent + Sub-Workflow" },
+      { label: "Analysis Mode", value: "Multimodal Vision AI" },
+      { label: "Input Trigger", value: "Telegram Bot / Manual" },
+      { label: "Data Source", value: "Live Chart Generator" }
+    ],
+    tools: ["Telegram Trigger", "Sub-Workflow Tool", "Vision AI", "Chart Generator", "JavaScript Parser"],
+    highlights: [
+      "Parent agent orchestrates modular sub-workflows dynamically",
+      "Computer vision extracts patterns, EMA crossovers & trend lines",
+      "Actionable risk-reward breakdowns sent back directly to user's Telegram",
+      "Zero latency bottleneck with asynchronous chart rendering"
+    ],
+    workflowDetails: "Telegram /ticker command -> Parent Agent -> Execute Sub-Workflow 'get_stock_chart' -> Generate & Encode Chart -> Gemini Vision AI -> Return Technical Report."
+  },
+  {
+    id: "saas-thumbnail-generator",
+    title: "AI SaaS Backend: Dynamic Media & Thumbnail Generator",
+    subtitle: "Full Cloud Backend for Lovable & Bolt.new Web Apps",
+    category: "SaaS & Web",
+    complexity: "Advanced",
+    shortDescription: "A production SaaS backend receiving image URLs, design briefs, and templates, processing prompts with Gemini Vision, and returning branded assets.",
+    fullDescription: "A turnkey backend architecture built for AI SaaS applications built on Lovable or Bolt.new. Accepts Webhook payloads containing image input, video/content title, and design category, applies prompt refinement via Gemini Vision, coordinates generation APIs, and returns instant CDN-ready download URLs.",
+    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
+    featured: true,
+    metrics: [
+      { label: "Integration", value: "Lovable / Bolt.new API" },
+      { label: "Output", value: "High-Res Web Assets" },
+      { label: "Prompt Engine", value: "Gemini Vision Polisher" },
+      { label: "Test Trigger", value: "n8n Form & Webhook" }
+    ],
+    tools: ["Webhook API", "Gemini Vision", "Image Generator API", "n8n Form Trigger", "Cloud Storage"],
+    highlights: [
+      "Seamless integration with modern frontend SaaS interfaces",
+      "Intelligent prompt enrichment based on image content & title",
+      "Built-in test harness with interactive n8n form triggers",
+      "Ready for multi-tenant rate limits and subscription models"
+    ],
+    workflowDetails: "Frontend Webhook POST -> Validate API Key -> Extract Title & Design Type -> Gemini Vision Prompt Enhancement -> Generation Engine -> Return Download URL JSON."
+  },
+  {
+    id: "executive-voice-command",
+    title: "Executive Voice Command & Staff Dispatch Agent",
+    subtitle: "Telegram Voice Note -> Whisper -> Staff Gmail Automation",
+    category: "AI Agents",
+    complexity: "Advanced",
+    shortDescription: "Allows busy CEOs and managers to record voice notes on Telegram, transcribes speech via Whisper, extracts recipient action items, and emails staff.",
+    fullDescription: "Enables hands-free executive leadership. When a manager sends a Telegram voice note (e.g., 'আজকে তানজিমুল ভাই আর তামিম ভাইয়ের অফিসে আসার দরকার নাই, বলে দাও'), the workflow downloads the audio, transcribes it using OpenAI Whisper, extracts employee names, intent, and message body with Gemini, and dispatches formal emails via Gmail.",
+    image: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1200&q=80",
+    featured: false,
+    metrics: [
+      { label: "Speech Engine", value: "OpenAI Whisper" },
+      { label: "Accuracy", value: "98% Bengali Voice" },
+      { label: "Action Dispatch", value: "Staff Gmail API" },
+      { label: "Input Channel", value: "Telegram Voice" }
+    ],
+    tools: ["Telegram Voice API", "OpenAI Whisper", "Google Gemini", "Gmail API", "Audio Binary Downloader"],
+    highlights: [
+      "Understands mixed Bengali-English conversational voice dictations",
+      "Entity extraction accurately maps team member names to emails",
+      "Generates polite, professional corporate emails from informal speech",
+      "Sends instant confirmation audio/text back to executive's Telegram"
+    ],
+    workflowDetails: "Telegram Voice Note -> Download File -> Whisper Audio STT -> Gemini Information Extractor (Names, Action, Content) -> Staff Directory Lookup -> Gmail Send -> Confirm."
+  },
+  {
+    id: "multi-platform-leads",
+    title: "Multi-Platform Lead Generation & Scraping Engine",
+    subtitle: "Apify Google Scraper + Lead Enrichment + Google Sheets",
+    category: "Workflow Automation",
+    complexity: "Standard",
+    shortDescription: "Automated B2B lead generation engine querying Apify Google Search/Maps actors, cleaning data, and enriching spreadsheets with verified contacts.",
+    fullDescription: "Accepts target niche (e.g., 'Dentists', 'Math Teachers') and geographic location (e.g., 'USA', 'Bangladesh') from an n8n Form Trigger, initiates Apify scraping runs, removes duplicates and invalid numbers, and synchronizes clean prospect data into Google Sheets for marketing campaigns.",
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80",
+    featured: false,
+    metrics: [
+      { label: "Scraper", value: "Apify Google Actor" },
+      { label: "Enrichment", value: "Email & Phone Validation" },
+      { label: "Sync Target", value: "Google Sheets CRM" },
+      { label: "Speed", value: "100+ Leads / Run" }
+    ],
+    tools: ["Apify API", "Google Sheets", "n8n Form Trigger", "Data Sanitizer", "Cron Schedule"],
+    highlights: [
+      "Customizable niche and location triggers without manual scraping",
+      "Automated deduplication and regex phone/email validation",
+      "Direct live export to Google Sheets ready for sales teams",
+      "Scheduled weekly runs to keep prospect lists refreshed"
+    ],
+    workflowDetails: "Form / Schedule Trigger -> Apify Run Actor -> Wait for Completion -> Fetch Dataset -> Filter & Clean Records -> Append to Google Sheets."
+  },
+  {
+    id: "ecommerce-rag-fallback",
+    title: "E-Commerce RAG Chatbot with Dual-Model Fallback",
+    subtitle: "Farhan Store Smart Shopping Assistant with 99.9% Uptime",
+    category: "AI Agents",
+    complexity: "Advanced",
+    shortDescription: "Embeddable retail assistant with vector search across electronics catalogs and automatic fallback LLM failover for zero downtime.",
+    fullDescription: "Built for online stores (Farhan Store demo: smartwatches, wireless headphones, mechanical keyboards), this bot retrieves exact product specs and warranty terms using LangChain RAG. Crucially, it configures an automated fallback model (Primary Gemini + OpenAI Fallback) so customer service is never interrupted by provider outages.",
+    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80",
+    featured: false,
+    metrics: [
+      { label: "Fallback", value: "Dual LLM Failover" },
+      { label: "Uptime", value: "99.99% Reliability" },
+      { label: "Search", value: "Vector Knowledge Base" },
+      { label: "Domain", value: "Retail & E-Commerce" }
+    ],
+    tools: ["LangChain Agent", "Gemini Primary", "OpenAI Fallback", "Vector Store", "Public Chat Trigger"],
+    highlights: [
+      "Automatic failover switches to secondary LLM within 200ms of any error",
+      "Grounded product recommendations prevent hallucinations",
+      "Direct link generation to product checkout carts",
+      "Customizable brand tone and customer support guidelines"
+    ],
+    workflowDetails: "Chat Trigger -> Embeddings Lookup -> AI Agent with Primary Gemini Model -> If Error -> Trigger OpenAI Fallback Model -> Output Verified Store Advice."
+  },
+  {
+    id: "application-confirmation-email",
+    title: "Automated Application Confirmation Email Pipeline",
+    subtitle: "Instant Form Intake, Branded HTML Receipt & Resilient Gmail Dispatch",
+    category: "Basic Automation",
+    complexity: "Starter",
+    shortDescription: "Zero-touch onboarding workflow triggered by n8n Form submissions that renders a responsive HTML confirmation email and dispatches via Gmail OAuth2 with 3x automatic retries.",
+    fullDescription: "Built for agencies, academies, and client service portals to eliminate manual acknowledgment emails. When an applicant submits a request via the hosted n8n Form Trigger, the workflow maps applicant metadata into a responsive HTML email template and delivers it immediately through Gmail OAuth2 configured with 3x automatic retry-on-fail resilience.",
+    image: "https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=1200&q=80",
+    featured: true,
+    metrics: [
+      { label: "Trigger", value: "n8n Form Submission" },
+      { label: "Delivery Auth", value: "Gmail OAuth2" },
+      { label: "Retry Policy", value: "3x Auto-Retry" },
+      { label: "Nodes", value: "2 Core Nodes" }
+    ],
+    tools: ["n8n Form Trigger", "HTML Email Template", "Gmail OAuth2", "Retry On Fail (3x)", "n8n Expressions"],
+    highlights: [
+      "Hosted public intake form capturing name, email, phone, position & message",
+      "Dynamic HTML email body injecting applicant details cleanly by expression",
+      "Secure Gmail OAuth2 delivery with 3x retry-on-fail reliability",
+      "Clean 2-node starter architecture deployable in minutes for any team"
+    ],
+    workflowDetails: "n8n Form Trigger -> Map Applicant Name & Email -> Render Branded HTML Confirmation Template -> Gmail OAuth2 Send (Retry On Fail: 3x)."
+  },
+  {
+    id: "youtube-to-linkedin-autoposter",
+    title: "YouTube RSS to LinkedIn Scheduled Auto-Poster",
+    subtitle: "Zero-Quota Atom RSS Polling, AI Copywriter & HD Thumbnail Publisher",
+    category: "Basic Automation",
+    complexity: "Starter",
+    shortDescription: "Polls a YouTube channel's Atom RSS feed every 2 hours without consuming API quota, deduplicates via n8n static data, drafts hook-driven LinkedIn copy, and posts with the HD thumbnail.",
+    fullDescription: "Engineered as both an 8-node n8n automation (youtube_to_linkedin_automation.json) and a standalone Python cron script (youtube_to_linkedin_poster.py). Every 2 hours, it fetches the official YouTube Atom RSS feed (consuming zero YouTube Data API quota), compares video IDs against persistent workflow static data to prevent duplicate posts, generates scroll-stopping LinkedIn hooks, 3 value bullets, CTA links, and hashtags via GPT-4o-mini or Gemini, downloads the maxresdefault thumbnail binary, and publishes an image post via LinkedIn OAuth2.",
+    image: "https://images.unsplash.com/photo-1611162616475-46b635cb6868?auto=format&fit=crop&w=1200&q=80",
+    featured: true,
+    metrics: [
+      { label: "Poll Interval", value: "Every 2 Hours" },
+      { label: "YT API Quota", value: "0 Units (Atom RSS)" },
+      { label: "Deduplication", value: "Static Data State" },
+      { label: "Post Format", value: "AI Copy + HD Image" }
+    ],
+    tools: ["n8n Schedule Trigger", "YouTube Atom RSS", "n8n Code Static Data", "OpenAI / Gemini", "LinkedIn OAuth2", "Python Automation"],
+    highlights: [
+      "Polls YouTube Atom RSS feeds every 2 hours with zero YouTube API key required",
+      "Stateful deduplication via $getWorkflowStaticData('global') stops double posting",
+      "Generates punchy LinkedIn hooks, 3 bullet insights, CTA link, and hashtags",
+      "Downloads maxresdefault.jpg thumbnail binary (with hqdefault fallback) for native image posts"
+    ],
+    workflowDetails: "Schedule Trigger (2h) -> Fetch YouTube Atom RSS -> Code Extract Video Info -> Code Static-Data Dedup -> AI LinkedIn Copywriter -> Download HD Thumbnail Binary -> LinkedIn Image Post -> Save lastPostedVideoId."
+  },
+  {
+    id: "airtable-promo-email-filter",
+    title: "Airtable CRM Filter & Targeted Promotional Email Engine",
+    subtitle: "Automated Lead Segmentation, Conditional Filtering & 10% Promo Outreach",
+    category: "Basic Automation",
+    complexity: "Standard",
+    shortDescription: "Pulls records from Airtable Search and Customer Datastore, normalizes lead fields, filters strictly for 'Website Build' inquiries via an If node, drafts 10% promo emails, and sends via Gmail.",
+    fullDescription: "Grounded in Project 14 of the production n8n suite, this targeted outreach workflow queries client records from Airtable (Search Records) and Customer Datastore, trims payloads down to Name, Email, and Service using Edit Fields, filters solely for leads requesting 'Website Build' through an If branch, drafts a personalized 10% promotional offer in Bengali with GPT-4o-mini, and dispatches the outreach via Gmail.",
+    image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80",
+    featured: false,
+    metrics: [
+      { label: "CRM Source", value: "Airtable Search" },
+      { label: "Filter Rule", value: "Service = Website Build" },
+      { label: "Campaign Offer", value: "10% Promo Draft" },
+      { label: "Mail Channel", value: "Gmail Auto-Send" }
+    ],
+    tools: ["Airtable CRM", "Edit Fields (Set)", "n8n If Filter", "OpenAI GPT-4o-mini", "Gmail API"],
+    highlights: [
+      "Pulls and unifies client leads from Airtable Search Records & Datastore",
+      "Normalizes records cleanly to Name, Email, and Service before evaluation",
+      "Strict If-node segmentation targets only 'Website Build' prospects",
+      "Drafts personalized 10% promotional discount emails and sends via Gmail"
+    ],
+    workflowDetails: "Manual Trigger -> Search Client Records (Airtable) -> Edit Fields (Name, Email, Service) -> If Service == 'Website Build' -> AI Agent 10% Promo Draft -> Gmail Send."
+  },
+  {
+    id: "social-idea-cross-poster",
+    title: "Multi-Platform Social Media Cross-Post Automation",
+    subtitle: "One Idea Form -> Tailored Facebook, X & LinkedIn Captions & Auto-Publish",
+    category: "Basic Automation",
+    complexity: "Standard",
+    shortDescription: "Turns a single content idea submitted via an n8n Form Trigger into structured, platform-tailored captions and hashtags for Facebook, X, and LinkedIn, then publishes across all three channels.",
+    fullDescription: "Built from Project 7 of the 15-workflow automation suite. Creators enter one raw content idea into a hosted n8n Form Trigger ('Enter your idea'). A Gemini 1.5 Flash Information Extractor generates strictly structured platform copy—facebook_caption, x_post, and linkedin_post—tailored with native tone, emojis, and hashtags without stray markdown asterisks, then publishes simultaneously to Facebook, X (Twitter), and LinkedIn via Upload-Post API.",
+    image: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=1200&q=80",
+    featured: false,
+    metrics: [
+      { label: "Channels", value: "FB, X & LinkedIn" },
+      { label: "Parser", value: "Structured Extractor" },
+      { label: "AI Engine", value: "Gemini 1.5 Flash" },
+      { label: "Input Mode", value: "1-Field n8n Form" }
+    ],
+    tools: ["n8n Form Trigger", "Information Extractor", "Gemini 1.5 Flash", "Upload-Post REST API", "HTTP Request"],
+    highlights: [
+      "Single-field n8n Form Trigger eliminates manually rewriting posts per channel",
+      "Structured schema outputs separate facebook_caption, x_post, and linkedin_post fields",
+      "Formats engaging Bengali social copy with emojis and hashtags without asterisks",
+      "Publishes across Facebook, X, and LinkedIn in parallel via Upload-Post API"
+    ],
+    workflowDetails: "Form Trigger ('Enter your idea') -> Gemini 1.5 Flash Information Extractor (facebook_caption, x_post, linkedin_post) -> Multi-Channel HTTP POST to Facebook, X & LinkedIn."
+  },
+  {
+    id: "scheduled-batch-drive-sync",
+    title: "Scheduled Batch Asset Generator & Google Drive Archive",
+    subtitle: "1 AM Cron Queue, Batch-of-1 Rate-Safe Looping & Cloud Drive Sync",
+    category: "Basic Automation",
+    complexity: "Standard",
+    shortDescription: "Reads queued prompts from Google Sheets on a 1:00 AM daily schedule or manual trigger, loops one-by-one (batchSize=1) to generate visual assets safely, and archives each PNG to Google Drive.",
+    fullDescription: "Implemented from Project 13 of the automation collection to process up to 1,000+ queued prompts overnight without hitting upstream API rate limits. Triggered at 1:00 AM daily, manually, or via dashboard webhook, it reads prompts from Google Sheets ('1K Photo'), steps through items sequentially using Loop Over Items (Split in Batches with batchSize: 1), generates high-resolution images via OpenAI Image Generation, and uploads every named .png file straight into Google Drive.",
+    image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80",
+    featured: false,
+    metrics: [
+      { label: "Schedule", value: "1:00 AM Daily Cron" },
+      { label: "Loop Mode", value: "Split in Batches (1)" },
+      { label: "Queue Capacity", value: "1,000+ Sheet Prompts" },
+      { label: "Archive Target", value: "Google Drive Folder" }
+    ],
+    tools: ["Schedule Trigger (1 AM)", "Google Sheets Queue", "Split in Batches (1)", "OpenAI Image Gen", "Google Drive Upload"],
+    highlights: [
+      "Runs unattended at 1:00 AM daily or on-demand via Manual / Webhook trigger",
+      "Batch-of-1 looping prevents memory pressure and API rate-limit failures",
+      "Auto-names each generated PNG file from its source Google Sheet prompt",
+      "Archives all rendered image assets into a structured Google Drive folder"
+    ],
+    workflowDetails: "Schedule Trigger (1:00 AM) / Manual Trigger -> Google Sheets Read Prompt Queue -> Loop Over Items (batchSize: 1) -> OpenAI Image Generation -> Google Drive Upload (.png) -> Loop Next Item."
+  },
+  {
+    id: "contact-to-sheets-telegram-alert",
+    title: "Website Contact Form to Google Sheets & Instant Telegram Alert",
+    subtitle: "Deterministic Lead Intake, Validation, CRM Logging & Dual Notification",
+    category: "Basic Automation",
+    complexity: "Starter",
+    shortDescription: "Receives website contact form POST webhooks, validates required fields deterministically, appends leads to Google Sheets CRM, and dispatches an instant Telegram alert plus Gmail auto-reply.",
+    fullDescription: "A zero-AI, ultra-reliable deterministic lead router built for agency and portfolio contact forms. Incoming POST webhook payloads are validated for required name, email, and message fields, appended cleanly as structured rows in a Google Sheets CRM log, and fanned out simultaneously to alert the team via Telegram Bot API while sending an instant confirmation email through Gmail.",
+    image: "https://images.unsplash.com/photo-1577563908411-5077b6dc7624?auto=format&fit=crop&w=1200&q=80",
+    featured: false,
+    metrics: [
+      { label: "Architecture", value: "100% Deterministic" },
+      { label: "CRM Sync", value: "Google Sheets Append" },
+      { label: "Alert Channel", value: "Instant Telegram Bot" },
+      { label: "Response Time", value: "< 500ms" }
+    ],
+    tools: ["Webhook POST Trigger", "n8n If Validation", "Google Sheets API", "Telegram Bot API", "Gmail Auto-Reply"],
+    highlights: [
+      "Deterministic validation filters incomplete or malformed webhook submissions",
+      "Appends timestamped prospect details cleanly into Google Sheets CRM",
+      "Delivers instant formatted lead alerts directly to Telegram",
+      "Sends an immediate branded Gmail auto-reply confirming inquiry receipt"
+    ],
+    workflowDetails: "Webhook Form POST -> Validate Name, Email & Message -> Google Sheets CRM Append -> Instant Telegram Lead Alert + Gmail Auto-Reply."
+  },
+  {
+    id: "sheets-order-email-receipt",
+    title: "Google Sheets Order Tracker to Automated Gmail Receipt",
+    subtitle: "Deterministic Bookkeeping Trigger, HTML Invoice Generator & Audit Timestamp",
+    category: "Basic Automation",
+    complexity: "Starter",
+    shortDescription: "Watches a Google Sheets order tracker for Status=Paid rows, formats an itemized HTML invoice receipt, emails the buyer via Gmail, and writes back the Receipt Sent timestamp.",
+    fullDescription: "A deterministic back-office bookkeeping pipeline that eliminates manual receipt handling for online stores and service providers. Triggered whenever a Google Sheets order row updates to Status='Paid' with an empty Receipt Sent cell, it renders an itemized HTML invoice table, delivers the receipt immediately via Gmail, and stamps the Receipt Sent timestamp back onto the sheet for idempotent auditing.",
+    image: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1200&q=80",
+    featured: false,
+    metrics: [
+      { label: "Trigger Event", value: "Sheet Status = Paid" },
+      { label: "Invoice Type", value: "Formatted HTML" },
+      { label: "Idempotency", value: "Timestamp Write-Back" },
+      { label: "Bookkeeping", value: "Zero Manual Billing" }
+    ],
+    tools: ["Google Sheets Trigger", "n8n If Filter", "HTML Invoice Template", "Gmail API", "Google Sheets Update"],
+    highlights: [
+      "Detects order status transitions to Status = Paid automatically in Google Sheets",
+      "Renders clean itemized HTML invoice receipts with order totals and tax breakdown",
+      "Dispatches customer receipts directly through Gmail without manual work",
+      "Writes Receipt Sent timestamp back to the sheet to prevent duplicate sends"
+    ],
+    workflowDetails: "Google Sheets Trigger (Status=Paid) -> Guard Empty Receipt Sent -> Format HTML Invoice Receipt -> Gmail Send Receipt -> Update Sheet 'Receipt Sent' Timestamp."
+  }
+];

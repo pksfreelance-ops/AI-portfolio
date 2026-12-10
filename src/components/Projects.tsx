@@ -1,8 +1,55 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { projects, ProjectItem } from '../data';
+import {
+  projects,
+  type ProjectItem,
+  type ProjectCategory,
+  type ProjectComplexity,
+} from '../data';
 import { getIcon } from '../utils/icons';
 import { useAuth } from '../contexts/AuthContext';
+
+const DEFAULT_VISIBLE_PROJECTS = 9;
+
+const COMPLEXITY_BADGE_STYLES: Record<
+  ProjectComplexity,
+  { badge: string; dot: string }
+> = {
+  Starter: {
+    badge: 'text-emerald-300 bg-emerald-950/75 border-emerald-400/30',
+    dot: 'bg-emerald-400',
+  },
+  Standard: {
+    badge: 'text-sky-300 bg-blue-950/75 border-sky-400/30',
+    dot: 'bg-sky-400',
+  },
+  Advanced: {
+    badge: 'text-purple-300 bg-purple-950/75 border-purple-400/30',
+    dot: 'bg-purple-400',
+  },
+};
+
+const ComplexityBadge: React.FC<{
+  complexity: ProjectComplexity;
+  size?: 'sm' | 'md';
+}> = ({ complexity, size = 'sm' }) => {
+  const styles = COMPLEXITY_BADGE_STYLES[complexity];
+  if (!styles) return null;
+
+  const sizeClasses =
+    size === 'md'
+      ? 'px-3 py-1 text-xs font-bold gap-1.5'
+      : 'px-2.5 py-0.5 text-[11px] font-semibold gap-1.5';
+
+  return (
+    <span
+      className={`inline-flex items-center rounded-full font-mono border backdrop-blur-md ${sizeClasses} ${styles.badge}`}
+    >
+      <span className={`w-1.5 h-1.5 rounded-full ${styles.dot}`} />
+      <span>{complexity}</span>
+    </span>
+  );
+};
 
 // 3D Tilt Card wrapper for Project Card
 const ProjectCard: React.FC<{
@@ -80,6 +127,11 @@ const ProjectCard: React.FC<{
       {/* Content */}
       <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
         <div>
+          {project.complexity && (
+            <div className="mb-2.5">
+              <ComplexityBadge complexity={project.complexity} size="sm" />
+            </div>
+          )}
           <h3 className="font-display font-bold text-xl sm:text-2xl text-white group-hover:text-cyan-300 transition-colors mb-2">
             {project.title}
           </h3>
@@ -152,22 +204,58 @@ const ProjectCard: React.FC<{
 };
 
 export const Projects: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<'All' | ProjectCategory>('All');
+  const [showAllProjects, setShowAllProjects] = useState<boolean>(false);
   const [activeModalProject, setActiveModalProject] = useState<ProjectItem | null>(null);
   const { user, openAuthModal, openDemoModal } = useAuth();
 
-  const categories = [
+  const categories: Array<'All' | ProjectCategory> = [
     'All',
+    'Basic Automation',
     'AI Agents',
     'Messaging & Social',
     'SaaS & Web',
     'Workflow Automation',
   ];
 
+  const categoryCounts = useMemo(() => {
+    const counts: Record<'All' | ProjectCategory, number> = {
+      All: projects.length,
+      'Basic Automation': 0,
+      'AI Agents': 0,
+      'Messaging & Social': 0,
+      'SaaS & Web': 0,
+      'Workflow Automation': 0,
+    };
+
+    for (const project of projects) {
+      if (project.category in counts) {
+        counts[project.category] += 1;
+      }
+    }
+
+    return counts;
+  }, []);
+
   const filteredProjects =
     selectedCategory === 'All'
       ? projects
       : projects.filter((p) => p.category === selectedCategory);
+
+  const isExpandableAll =
+    selectedCategory === 'All' && filteredProjects.length > DEFAULT_VISIBLE_PROJECTS;
+
+  const visibleProjects =
+    isExpandableAll && !showAllProjects
+      ? filteredProjects.slice(0, DEFAULT_VISIBLE_PROJECTS)
+      : filteredProjects;
+
+  const handleCategorySelect = (category: 'All' | ProjectCategory) => {
+    if (category !== selectedCategory) {
+      setSelectedCategory(category);
+      setShowAllProjects(false);
+    }
+  };
 
   const featuredProjects = projects.filter((p) => p.featured);
   const liveDemoProject = projects.find((p) => p.demoAvailable);
@@ -195,7 +283,7 @@ export const Projects: React.FC = () => {
           Production-Grade <span className="text-gradient">AI Automations</span>
         </motion.h2>
         <p className="text-slate-400 text-sm sm:text-base mt-3 max-w-2xl">
-          Derived directly from 15 industry-grade n8n and LangChain deployments. Click any card to explore full workflow blueprints or test live AI demos.
+          Showcasing {projects.length} production-ready n8n workflows, starter automations, and AI agent pipelines. Click any card to explore full workflow blueprints or test live AI demos.
         </p>
       </div>
 
@@ -307,8 +395,10 @@ export const Projects: React.FC = () => {
           return (
             <button
               key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`relative px-5 py-2.5 rounded-full text-xs sm:text-sm font-mono transition-colors cursor-pointer ${
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => handleCategorySelect(cat)}
+              className={`relative px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-mono transition-colors cursor-pointer ${
                 isSelected ? 'text-white font-bold' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -319,7 +409,12 @@ export const Projects: React.FC = () => {
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                 />
               )}
-              <span className="relative z-10">{cat}</span>
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <span>{cat}</span>
+                <span className={isSelected ? 'text-white/90' : 'text-slate-500'}>
+                  ({categoryCounts[cat]})
+                </span>
+              </span>
             </button>
           );
         })}
@@ -328,7 +423,7 @@ export const Projects: React.FC = () => {
       {/* Projects Grid */}
       <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
         <AnimatePresence>
-          {filteredProjects.map((project) => (
+          {visibleProjects.map((project) => (
             <ProjectCard
               key={project.id}
               project={project}
@@ -338,6 +433,29 @@ export const Projects: React.FC = () => {
           ))}
         </AnimatePresence>
       </motion.div>
+
+      {/* Show All / Show Fewer Toggle */}
+      {isExpandableAll && (
+        <div className="mt-10 flex flex-col items-center gap-3">
+          <p className="text-xs font-mono text-slate-500">
+            Showing {visibleProjects.length} of {filteredProjects.length} automations
+          </p>
+          <button
+            type="button"
+            aria-expanded={showAllProjects}
+            onClick={() => setShowAllProjects((prev) => !prev)}
+            className="group px-6 py-3 rounded-full glass-panel border border-purple-500/30 hover:border-cyan-400/50 text-xs sm:text-sm font-mono font-bold text-slate-200 hover:text-white flex items-center gap-2.5 shadow-lg shadow-purple-600/10 hover:shadow-glow-neon transition-all duration-300 cursor-pointer"
+          >
+            <span>{showAllProjects ? 'Show Fewer' : 'Show All Projects'}</span>
+            {getIcon('ChevronDown', {
+              size: 16,
+              className: `text-cyan-300 transition-transform duration-300 ${
+                showAllProjects ? 'rotate-180' : 'group-hover:translate-y-0.5'
+              }`,
+            })}
+          </button>
+        </div>
+      )}
 
       {/* Project Details Modal */}
       <AnimatePresence>
@@ -375,6 +493,9 @@ export const Projects: React.FC = () => {
                   <span className="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold text-cyan-300 bg-cyan-950/80 border border-cyan-400/30">
                     {activeModalProject.category}
                   </span>
+                  {activeModalProject.complexity && (
+                    <ComplexityBadge complexity={activeModalProject.complexity} size="md" />
+                  )}
                   {activeModalProject.demoAvailable && (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-400/30">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />

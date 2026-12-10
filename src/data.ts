@@ -12,133 +12,30 @@
  * ==============================================================================
  */
 
-export interface PersonalInfo {
-  name: string;
-  firstName: string;
-  lastName: string;
-  profession: string;
-  heroTagline: string;
-  rotatingRoles: string[];
-  shortBio: string;
-  aboutStory: {
-    lead: string;
-    paragraph1: string;
-    paragraph2: string;
-    highlightWords: string[];
-  };
-  location: string;
-  locationDetails: {
-    city: string;
-    country: string;
-    coordinates: { lat: number; lng: number };
-    timezone: string;
-  };
-  email: string;
-  phone: string;
-  whatsapp: string;
-  photo: string;
-  resumeUrl: string;
-  availableForHire: boolean;
-  statusText: string;
-  socialLinks: {
-    name: string;
-    url: string;
-    icon: string;
-    username: string;
-  }[];
-}
+export type {
+  PersonalInfo,
+  StatItem,
+  ServiceItem,
+  SkillCategory,
+  ProjectCategory,
+  ProjectComplexity,
+  ProjectItem,
+  ExperienceItem,
+  EducationItem,
+  TestimonialItem,
+  ProcessStep,
+} from './data/types';
 
-export interface StatItem {
-  value: number;
-  suffix: string;
-  label: string;
-  description: string;
-}
-
-export interface ServiceItem {
-  id: string;
-  number: string;
-  title: string;
-  shortDesc: string;
-  fullDesc: string;
-  icon: string;
-  features: string[];
-  technologies: string[];
-  popular?: boolean;
-}
-
-export interface SkillCategory {
-  title: string;
-  icon: string;
-  skills: {
-    name: string;
-    level: number;
-    experience: string;
-    icon?: string;
-  }[];
-}
-
-export interface ProjectItem {
-  id: string;
-  title: string;
-  subtitle: string;
-  category: 'AI Agents' | 'Messaging & Social' | 'SaaS & Web' | 'Workflow Automation';
-  shortDescription: string;
-  fullDescription: string;
-  image: string;
-  featured: boolean;
-  metrics: {
-    label: string;
-    value: string;
-  }[];
-  tools: string[];
-  highlights: string[];
-  workflowDetails: string;
-  demoAvailable?: boolean;
-  demoBadge?: string;
-  liveUrl?: string;
-  githubUrl?: string;
-}
-
-export interface ExperienceItem {
-  period: string;
-  role: string;
-  company: string;
-  location: string;
-  type: string;
-  description: string;
-  achievements: string[];
-  technologies: string[];
-}
-
-export interface EducationItem {
-  period: string;
-  degree: string;
-  institution: string;
-  location: string;
-  grade?: string;
-  details: string;
-}
-
-export interface TestimonialItem {
-  quote: string;
-  clientName: string;
-  clientRole: string;
-  company: string;
-  location: string;
-  avatar: string;
-  rating: number;
-  projectWorkedOn: string;
-}
-
-export interface ProcessStep {
-  number: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  deliverables: string[];
-  icon: string;
-}
+import type {
+  PersonalInfo,
+  StatItem,
+  ServiceItem,
+  SkillCategory,
+  ExperienceItem,
+  EducationItem,
+  TestimonialItem,
+  ProcessStep,
+} from './data/types';
 
 /* ==============================================================================
  * 1. PERSONAL INFORMATION
@@ -224,10 +121,10 @@ export const stats: StatItem[] = [
     description: "Deep technical expertise spanning software, computing & modern AI systems"
   },
   {
-    value: 15,
+    value: 16,
     suffix: "+",
     label: "Projects Completed",
-    description: "Industry-grade n8n automations, AI agents & full-stack applications"
+    description: "Industry-grade n8n automations, starter workflows, AI agents & full-stack apps"
   },
   {
     value: 20,
@@ -419,228 +316,9 @@ export const marqueeTechList = [
 ];
 
 /* ==============================================================================
- * 5. PROJECTS (From 15_n8n_ai_automation_projects.json)
+ * 5. PROJECTS (Modularized in src/data/projects.ts)
  * ============================================================================== */
-export const projects: ProjectItem[] = [
-  {
-    id: "doctor-ai-chatbot",
-    title: "Bengali Doctor AI & Medical Support Chatbot",
-    subtitle: "Empathetic Healthcare Triage Agent in Bengali & English",
-    category: "AI Agents",
-    shortDescription: "An empathetic AI healthcare assistant with conversational Bengali NLP, OpenAI GPT-4o-mini, and LangChain Window Buffer Memory for Bangladeshi patients.",
-    fullDescription: "Constructed using n8n and LangChain, this system features a public Chat Trigger and a Manual Trigger with sample Bengali patient complaints ('আমার পেটে ব্যথা, আমি ভালো নাই রে ভাই'). It listens attentively to symptoms, asks clarifying clinical questions regarding duration and severity, provides safe primary health guidance, and routes patients to medical specialists.",
-    image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80",
-    featured: true,
-    demoAvailable: true,
-    demoBadge: "Live Demo • 5 Free SMS",
-    metrics: [
-      { label: "Language", value: "Bengali / Banglish / EN" },
-      { label: "Memory Window", value: "10 Context Turns" },
-      { label: "Model", value: "GPT-4o-mini" },
-      { label: "Response Time", value: "< 1.4s" }
-    ],
-    tools: ["n8n LangChain", "OpenAI GPT-4o-mini", "Chat Trigger", "Window Buffer Memory", "JavaScript Node"],
-    highlights: [
-      "Understands authentic colloquial Bengali and symptom descriptions",
-      "Maintains 10-turn contextual conversational memory per session",
-      "Provides triage questions and safe preventative wellness advice",
-      "Seamless emergency escalation and specialist referral logic"
-    ],
-    workflowDetails: "Manual/Chat Trigger -> Set Session ID & Patient Input -> LangChain Agent (System Prompt: Empathetic Bangladeshi Virtual Doctor) -> OpenAI LM Chat -> Memory Buffer -> Formatted Bengali Response."
-  },
-  {
-    id: "facebook-sales-agent",
-    title: "Meta Facebook Messenger AI Sales Automation",
-    subtitle: "Complete Page Messenger Webhook & Gemini Sales Agent",
-    category: "Messaging & Social",
-    shortDescription: "Official Meta Graph API webhook integration connecting Facebook Page Messenger to a Google Gemini 1.5 Flash sales agent with human-like delays.",
-    fullDescription: "A production-ready Meta Developer integration handling GET verification (hub.mode == subscribe & hub.verify_token) and POST message payloads. Incoming buyer inquiries are parsed, sent to a Gemini sales agent, processed through a natural 10-second human typing simulation delay, and dispatched back to Messenger via Meta Graph API.",
-    image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
-    featured: true,
-    metrics: [
-      { label: "Platform", value: "Meta Graph API" },
-      { label: "Uptime", value: "99.9%" },
-      { label: "Human Delay", value: "10s Realistic Wait" },
-      { label: "Model", value: "Gemini 1.5 Flash" }
-    ],
-    tools: ["Meta Webhook", "Google Gemini 1.5", "Meta Graph API", "n8n Wait Node", "Crypto Token Auth"],
-    highlights: [
-      "Official webhook verification handshake and token security",
-      "Accurate lead qualification and automated product recommendations",
-      "Simulated human typing delay to ensure natural interaction",
-      "Instant notification to page administrators for high-intent deals"
-    ],
-    workflowDetails: "Facebook Webhook (GET verify / POST message) -> Switch Event Type -> Extract PSID & Text -> Gemini Sales Agent -> 10s Delay Node -> Meta Graph API POST reply."
-  },
-  {
-    id: "whatsapp-business-engine",
-    title: "WhatsApp Business AI Automation (WaSenderAPI)",
-    subtitle: "Conversational E-Commerce & Google Sheets Live Inventory",
-    category: "Messaging & Social",
-    shortDescription: "Full WhatsApp automated assistant connected to WaSenderAPI, managing real-time product catalogs, FAQs, and order booking in 3 Google Sheets.",
-    fullDescription: "Connects WhatsApp via WaSenderAPI Webhooks to an AI Agent powered by Google Gemini. Features a persistent memory key (remoteJid) and links directly to a 'Bazar' Google Spreadsheet containing three active sheets: Product catalog, FAQ knowledge base, and automated Order booking logs.",
-    image: "https://images.unsplash.com/photo-1556742049-0a67c5574f73?auto=format&fit=crop&w=1200&q=80",
-    featured: true,
-    metrics: [
-      { label: "Sheets Linked", value: "Product, FAQ, Order" },
-      { label: "Order Logging", value: "100% Automated" },
-      { label: "Session Key", value: "remoteJid Persistence" },
-      { label: "Availability", value: "24/7 Auto-Reply" }
-    ],
-    tools: ["WaSenderAPI", "WhatsApp Webhook", "Google Sheets API", "Gemini 1.5 Flash", "LangChain Memory"],
-    highlights: [
-      "Instant multi-product lookups from live Google Sheets inventory",
-      "Automated order intake with customer name, phone, item & address",
-      "Zero human intervention needed for standard inquiries & confirmations",
-      "Handles both Bengali and English consumer messaging naturally"
-    ],
-    workflowDetails: "WaSender Webhook -> Extract remoteJid & message -> AI Agent with Google Sheets Tools (Search Product, Read FAQ, Append Order) -> WaSender POST API Send."
-  },
-  {
-    id: "cid-incident-reporting",
-    title: "CID Incident Reporting & Dispatch Automation",
-    subtitle: "Emergency Crime & Incident Triage Pipeline",
-    category: "Workflow Automation",
-    shortDescription: "An encrypted automated incident reporting intake with 6 critical data fields, emergency level triage, and multi-channel instant dispatch.",
-    fullDescription: "Built for rapid response operations, this workflow uses an n8n Form Trigger ('তদন্তকারী অভিযোগ দাখিল ফর্ম') capturing phone number, full name, email, incident location, timestamp, and incident description. Automatically assesses urgency, logs to a centralized secure datastore, and triggers emergency alert dispatches.",
-    image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80",
-    featured: false,
-    metrics: [
-      { label: "Fields Processed", value: "6 Verified Fields" },
-      { label: "Dispatch Speed", value: "< 800ms" },
-      { label: "Triage Alert", value: "Priority Flagging" },
-      { label: "Security", value: "Encrypted Payload" }
-    ],
-    tools: ["n8n Form Trigger", "Multi-channel Alert", "Incident Classifier", "Data Datastore", "Bengali Form"],
-    highlights: [
-      "Streamlined Bengali incident submission form for field agents",
-      "Automatic geolocation categorization and urgency tagging",
-      "Real-time dispatch alerts to investigative officers via Email & Telegram",
-      "Audit trail logging with immutable timestamping"
-    ],
-    workflowDetails: "Form Trigger -> Data Validation -> Urgency Classifier -> Incident DB Record -> Telegram Incident Alert + Email Notification."
-  },
-  {
-    id: "stock-market-vision-agent",
-    title: "Stock Market Vision & Analysis Agent",
-    subtitle: "Parent + Sub-Workflow Candlestick Chart Vision Analysis",
-    category: "AI Agents",
-    shortDescription: "Dual-workflow architecture analyzing stock tickers via Telegram, generating candlestick charts, and utilizing Vision AI to diagnose market setups.",
-    fullDescription: "Receives a stock ticker (e.g., AAPL, MSFT) via Telegram Trigger. The Parent Agent executes a custom sub-workflow tool that pulls chart data, renders visual candlestick graphics, and passes the imagery to a Multimodal Vision LLM to return comprehensive technical indicator and support/resistance summaries.",
-    image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80",
-    featured: true,
-    metrics: [
-      { label: "Architecture", value: "Parent + Sub-Workflow" },
-      { label: "Analysis Mode", value: "Multimodal Vision AI" },
-      { label: "Input Trigger", value: "Telegram Bot / Manual" },
-      { label: "Data Source", value: "Live Chart Generator" }
-    ],
-    tools: ["Telegram Trigger", "Sub-Workflow Tool", "Vision AI", "Chart Generator", "JavaScript Parser"],
-    highlights: [
-      "Parent agent orchestrates modular sub-workflows dynamically",
-      "Computer vision extracts patterns, EMA crossovers & trend lines",
-      "Actionable risk-reward breakdowns sent back directly to user's Telegram",
-      "Zero latency bottleneck with asynchronous chart rendering"
-    ],
-    workflowDetails: "Telegram /ticker command -> Parent Agent -> Execute Sub-Workflow 'get_stock_chart' -> Generate & Encode Chart -> Gemini Vision AI -> Return Technical Report."
-  },
-  {
-    id: "saas-thumbnail-generator",
-    title: "AI SaaS Backend: Dynamic Media & Thumbnail Generator",
-    subtitle: "Full Cloud Backend for Lovable & Bolt.new Web Apps",
-    category: "SaaS & Web",
-    shortDescription: "A production SaaS backend receiving image URLs, design briefs, and templates, processing prompts with Gemini Vision, and returning branded assets.",
-    fullDescription: "A turnkey backend architecture built for AI SaaS applications built on Lovable or Bolt.new. Accepts Webhook payloads containing image input, video/content title, and design category, applies prompt refinement via Gemini Vision, coordinates generation APIs, and returns instant CDN-ready download URLs.",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
-    featured: true,
-    metrics: [
-      { label: "Integration", value: "Lovable / Bolt.new API" },
-      { label: "Output", value: "High-Res Web Assets" },
-      { label: "Prompt Engine", value: "Gemini Vision Polisher" },
-      { label: "Test Trigger", value: "n8n Form & Webhook" }
-    ],
-    tools: ["Webhook API", "Gemini Vision", "Image Generator API", "n8n Form Trigger", "Cloud Storage"],
-    highlights: [
-      "Seamless integration with modern frontend SaaS interfaces",
-      "Intelligent prompt enrichment based on image content & title",
-      "Built-in test harness with interactive n8n form triggers",
-      "Ready for multi-tenant rate limits and subscription models"
-    ],
-    workflowDetails: "Frontend Webhook POST -> Validate API Key -> Extract Title & Design Type -> Gemini Vision Prompt Enhancement -> Generation Engine -> Return Download URL JSON."
-  },
-  {
-    id: "executive-voice-command",
-    title: "Executive Voice Command & Staff Dispatch Agent",
-    subtitle: "Telegram Voice Note -> Whisper -> Staff Gmail Automation",
-    category: "AI Agents",
-    shortDescription: "Allows busy CEOs and managers to record voice notes on Telegram, transcribes speech via Whisper, extracts recipient action items, and emails staff.",
-    fullDescription: "Enables hands-free executive leadership. When a manager sends a Telegram voice note (e.g., 'আজকে তানজিমুল ভাই আর তামিম ভাইয়ের অফিসে আসার দরকার নাই, বলে দাও'), the workflow downloads the audio, transcribes it using OpenAI Whisper, extracts employee names, intent, and message body with Gemini, and dispatches formal emails via Gmail.",
-    image: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1200&q=80",
-    featured: false,
-    metrics: [
-      { label: "Speech Engine", value: "OpenAI Whisper" },
-      { label: "Accuracy", value: "98% Bengali Voice" },
-      { label: "Action Dispatch", value: "Staff Gmail API" },
-      { label: "Input Channel", value: "Telegram Voice" }
-    ],
-    tools: ["Telegram Voice API", "OpenAI Whisper", "Google Gemini", "Gmail API", "Audio Binary Downloader"],
-    highlights: [
-      "Understands mixed Bengali-English conversational voice dictations",
-      "Entity extraction accurately maps team member names to emails",
-      "Generates polite, professional corporate emails from informal speech",
-      "Sends instant confirmation audio/text back to executive's Telegram"
-    ],
-    workflowDetails: "Telegram Voice Note -> Download File -> Whisper Audio STT -> Gemini Information Extractor (Names, Action, Content) -> Staff Directory Lookup -> Gmail Send -> Confirm."
-  },
-  {
-    id: "multi-platform-leads",
-    title: "Multi-Platform Lead Generation & Scraping Engine",
-    subtitle: "Apify Google Scraper + Lead Enrichment + Google Sheets",
-    category: "Workflow Automation",
-    shortDescription: "Automated B2B lead generation engine querying Apify Google Search/Maps actors, cleaning data, and enriching spreadsheets with verified contacts.",
-    fullDescription: "Accepts target niche (e.g., 'Dentists', 'Math Teachers') and geographic location (e.g., 'USA', 'Bangladesh') from an n8n Form Trigger, initiates Apify scraping runs, removes duplicates and invalid numbers, and synchronizes clean prospect data into Google Sheets for marketing campaigns.",
-    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80",
-    featured: false,
-    metrics: [
-      { label: "Scraper", value: "Apify Google Actor" },
-      { label: "Enrichment", value: "Email & Phone Validation" },
-      { label: "Sync Target", value: "Google Sheets CRM" },
-      { label: "Speed", value: "100+ Leads / Run" }
-    ],
-    tools: ["Apify API", "Google Sheets", "n8n Form Trigger", "Data Sanitizer", "Cron Schedule"],
-    highlights: [
-      "Customizable niche and location triggers without manual scraping",
-      "Automated deduplication and regex phone/email validation",
-      "Direct live export to Google Sheets ready for sales teams",
-      "Scheduled weekly runs to keep prospect lists refreshed"
-    ],
-    workflowDetails: "Form / Schedule Trigger -> Apify Run Actor -> Wait for Completion -> Fetch Dataset -> Filter & Clean Records -> Append to Google Sheets."
-  },
-  {
-    id: "ecommerce-rag-fallback",
-    title: "E-Commerce RAG Chatbot with Dual-Model Fallback",
-    subtitle: "Farhan Store Smart Shopping Assistant with 99.9% Uptime",
-    category: "AI Agents",
-    shortDescription: "Embeddable retail assistant with vector search across electronics catalogs and automatic fallback LLM failover for zero downtime.",
-    fullDescription: "Built for online stores (Farhan Store demo: smartwatches, wireless headphones, mechanical keyboards), this bot retrieves exact product specs and warranty terms using LangChain RAG. Crucially, it configures an automated fallback model (Primary Gemini + OpenAI Fallback) so customer service is never interrupted by provider outages.",
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80",
-    featured: false,
-    metrics: [
-      { label: "Fallback", value: "Dual LLM Failover" },
-      { label: "Uptime", value: "99.99% Reliability" },
-      { label: "Search", value: "Vector Knowledge Base" },
-      { label: "Domain", value: "Retail & E-Commerce" }
-    ],
-    tools: ["LangChain Agent", "Gemini Primary", "OpenAI Fallback", "Vector Store", "Public Chat Trigger"],
-    highlights: [
-      "Automatic failover switches to secondary LLM within 200ms of any error",
-      "Grounded product recommendations prevent hallucinations",
-      "Direct link generation to product checkout carts",
-      "Customizable brand tone and customer support guidelines"
-    ],
-    workflowDetails: "Chat Trigger -> Embeddings Lookup -> AI Agent with Primary Gemini Model -> If Error -> Trigger OpenAI Fallback Model -> Output Verified Store Advice."
-  }
-];
+export { projects } from './data/projects';
 
 /* ==============================================================================
  * 6. EXPERIENCE & EDUCATION (Bangladesh Context — 2 Years)
