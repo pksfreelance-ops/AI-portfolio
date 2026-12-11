@@ -239,6 +239,7 @@ DECLARE
     v_blocked BOOLEAN;
     v_used INTEGER;
     v_max INTEGER;
+    v_default_max INTEGER;
 BEGIN
     SELECT role, is_blocked INTO v_role, v_blocked
     FROM public.profiles
@@ -249,8 +250,10 @@ BEGIN
         RETURN;
     END IF;
 
+    v_default_max := CASE WHEN p_project_id = 'facebook-sales-agent' THEN 20 ELSE 5 END;
+
     INSERT INTO public.demo_usage (user_id, project_id, messages_used, max_messages)
-    VALUES (p_user_id, p_project_id, 0, 5)
+    VALUES (p_user_id, p_project_id, 0, v_default_max)
     ON CONFLICT (user_id, project_id) DO NOTHING;
 
     -- Admins bypass quota restriction while still logging usage count
@@ -284,7 +287,7 @@ BEGIN
         FROM public.demo_usage
         WHERE user_id = p_user_id AND project_id = p_project_id;
 
-        RETURN QUERY SELECT false, COALESCE(v_used, 5), COALESCE(v_max, 5), false;
+        RETURN QUERY SELECT false, COALESCE(v_used, v_default_max), COALESCE(v_max, v_default_max), false;
     END IF;
 END;
 $$;
