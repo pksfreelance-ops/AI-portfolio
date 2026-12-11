@@ -136,13 +136,21 @@ export async function POST(request: Request) {
     };
 
     if (body.action === 'reset_quota' && body.targetUserId) {
-      const projectId = body.projectId || 'doctor-ai-chatbot';
+      const projectId = (body.projectId || 'doctor-ai-chatbot').trim();
+      const defaultMaxByProject: Record<string, number> = {
+        'doctor-ai-chatbot': 5,
+        'facebook-sales-agent': 20,
+      };
+      if (!(projectId in defaultMaxByProject)) {
+        return Response.json({ error: `Unsupported projectId: "${projectId}".` }, { status: 400 });
+      }
+      const defaultMax = defaultMaxByProject[projectId];
       const { error } = await supabaseAdmin.from('demo_usage').upsert(
         {
           user_id: body.targetUserId,
           project_id: projectId,
           messages_used: 0,
-          max_messages: typeof body.maxMessages === 'number' ? body.maxMessages : 5,
+          max_messages: typeof body.maxMessages === 'number' ? body.maxMessages : defaultMax,
           updated_at: new Date().toISOString(),
         },
         { onConflict: 'user_id,project_id' }

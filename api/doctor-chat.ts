@@ -2,10 +2,32 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 declare const process: { env: Record<string, string | undefined> };
 
-const DEFAULT_N8N_WEBHOOK_URL =
-  'https://guss005.app.n8n.cloud/webhook/medical-ai-assistant';
 const DEFAULT_PROJECT_ID = 'doctor-ai-chatbot';
 const MAX_MESSAGE_LENGTH = 2000;
+
+const PROJECT_CONFIG = {
+  'doctor-ai-chatbot': {
+    defaultLimit: 5,
+    getWebhookUrl: () =>
+      process.env.N8N_DOCTOR_WEBHOOK_URL ||
+      'https://guss005.app.n8n.cloud/webhook/medical-ai-assistant',
+  },
+  'facebook-sales-agent': {
+    defaultLimit: 20,
+    getWebhookUrl: () =>
+      process.env.N8N_SALES_WEBHOOK_URL ||
+      'https://guss005.app.n8n.cloud/webhook/sales-agent-web-demo',
+  },
+} as const;
+
+type SupportedProjectId = keyof typeof PROJECT_CONFIG;
+
+function getProjectConfig(projectId: string) {
+  if (projectId in PROJECT_CONFIG) {
+    return PROJECT_CONFIG[projectId as SupportedProjectId];
+  }
+  return null;
+}
 
 function getAdminEmails(): string[] {
   const raw = process.env.ADMIN_EMAILS || 'pksfreelance@gmail.com';
@@ -150,13 +172,26 @@ export async function GET(request: Request) {
 
     const { user, profile } = authResult;
     const url = new URL(request.url);
-    const projectId = url.searchParams.get('projectId') || DEFAULT_PROJECT_ID;
+    const projectId = (url.searchParams.get('projectId') || DEFAULT_PROJECT_ID).trim();
+    const projectConfig = getProjectConfig(projectId);
+
+    if (!projectConfig) {
+      return Response.json(
+        { error: `Unsupported demo projectId: "${projectId}".` },
+        { status: 400 }
+      );
+    }
 
     // Fetch or initialize usage record
     await supabaseAdmin
       .from('demo_usage')
       .upsert(
-        { user_id: user.id, project_id: projectId, messages_used: 0, max_messages: 5 },
+        {
+          user_id: user.id,
+          project_id: projectId,
+          messages_used: 0,
+          max_messages: projectConfig.defaultLimit,
+        },
         { onConflict: 'user_id,project_id', ignoreDuplicates: true }
       );
 
@@ -177,7 +212,7 @@ export async function GET(request: Request) {
 
     const isAdmin = profile.role === 'admin';
     const messagesUsed = usage?.messages_used ?? 0;
-    const maxMessages = usage?.max_messages ?? 5;
+    const maxMessages = usage?.max_messages ?? projectConfig.defaultLimit;
     const remaining = isAdmin ? 999 : Math.max(maxMessages - messagesUsed, 0);
 
     return Response.json({
@@ -222,6 +257,14 @@ export async function POST(request: Request) {
       typeof body.projectId === 'string' && body.projectId.trim()
         ? body.projectId.trim()
         : DEFAULT_PROJECT_ID;
+    const projectConfig = getProjectConfig(projectId);
+
+    if (!projectConfig) {
+      return Response.json(
+        { error: `Unsupported demo projectId: "${projectId}".` },
+        { status: 400 }
+      );
+    }
 
     if (!message) {
       return Response.json({ error: 'Please write a message first.' }, { status: 400 });
@@ -268,8 +311,7 @@ export async function POST(request: Request) {
     if (!credit.allowed) {
       return Response.json(
         {
-          error:
-            'আপনার ৫টি ফ্রি ডেমো মেসেজ শেষ হয়ে গেছে! ফুল আনলিমিটেড সিস্টেমের জন্য পঙ্কজের সাথে যোগাযোগ করুন।',
+          error: `আপনার ${credit.max_messages}টি ফ্রি ডেমো মেসেজ শেষ হয়ে গেছে! ফুল আনলিমিটেড সিস্টেমের জন্য পঙ্কজের সাথে যোগাযোগ করুন।`,
           code: 'LIMIT_REACHED',
           usage: {
             messagesUsed: credit.messages_used,
@@ -283,7 +325,7 @@ export async function POST(request: Request) {
     }
 
     // Call n8n Webhook URL (stored securely on server)
-    const webhookUrl = process.env.N8N_DOCTOR_WEBHOOK_URL || DEFAULT_N8N_WEBHOOK_URL;
+    const webhookUrl = projectConfig.getWebhookUrl();
     let assistantReply = '';
 
     try {

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import {
   supabase,
@@ -44,6 +44,11 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const ADMIN_EMAIL = 'pksfreelance@gmail.com';
+const DEFAULT_PROJECT_ID = 'doctor-ai-chatbot';
+
+function getDefaultMaxMessages(projectId: string): number {
+  return projectId === 'facebook-sales-agent' ? 20 : 5;
+}
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [session, setSession] = useState<Session | null>(null);
@@ -56,58 +61,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [authModalInitialTab, setAuthModalInitialTab] = useState<'login' | 'signup'>('login');
   const [activeDemoProject, setActiveDemoProject] = useState<ProjectItem | null>(null);
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
+  const activeProjectIdRef = useRef<string>(DEFAULT_PROJECT_ID);
 
-  const loadAccountState = useCallback(async (currentSession: Session | null) => {
-    if (!currentSession || !supabase) {
-      setProfile(null);
-      setUsage(null);
-      return;
-    }
-
-    try {
-      // First query public.profiles directly via Supabase RLS
-      const { data: profData } = await supabase
-        .from('profiles')
-        .select('id, email, full_name, avatar_url, role, is_blocked')
-        .eq('id', currentSession.user.id)
-        .maybeSingle();
-
-      if (profData) {
-        setProfile(profData as UserProfile);
-      } else {
-        // Fallback optimistic profile while server API auto-provisions
-        const email = currentSession.user.email || '';
-        const isDefaultAdmin = email.toLowerCase() === ADMIN_EMAIL;
-        setProfile({
-          id: currentSession.user.id,
-          email,
-          full_name:
-            (currentSession.user.user_metadata?.full_name as string) ||
-            (currentSession.user.user_metadata?.name as string) ||
-            email.split('@')[0] ||
-            'User',
-          avatar_url:
-            (currentSession.user.user_metadata?.avatar_url as string) ||
-            (currentSession.user.user_metadata?.picture as string) ||
-            null,
-          role: isDefaultAdmin ? 'admin' : 'user',
-          is_blocked: false,
-        });
+  const loadUsageForProject = useCallback(
+    async (currentSession: Session | null, projectId: string, isAdminOverride?: boolean) => {
+      if (!currentSession || !supabase) {
+        setUsage(null);
+        return;
       }
 
       const { data: usageData } = await supabase
         .from('demo_usage')
         .select('messages_used, max_messages')
         .eq('user_id', currentSession.user.id)
-        .eq('project_id', 'doctor-ai-chatbot')
+        .eq('project_id', projectId)
         .maybeSingle();
 
       const isAdminRole =
-        profData?.role === 'admin' ||
-        currentSession.user.email?.toLowerCase() === ADMIN_EMAIL;
+        isAdminOverride ??
+        (profile?.role === 'admin' ||
+          currentSession.user.email?.toLowerCase() === ADMIN_EMAIL);
 
       const used = usageData?.messages_used ?? 0;
-      const max = usageData?.max_messages ?? 5;
+      const max = usageData?.max_messages ?? getDefaultMaxMessages(projectId);
 
       setUsage({
         messagesUsed: used,
@@ -115,10 +91,61 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         remaining: isAdminRole ? 999 : Math.max(max - used, 0),
         isAdmin: isAdminRole,
       });
-    } catch (err) {
-      console.error('Failed to load profile/usage state:', err);
-    }
-  }, []);
+    },
+    [profile?.role]
+  );
+
+  const loadAccountState = useCallback(
+    async (currentSession: Session | null, projectIdOverride?: string) => {
+      if (!currentSession || !supabase) {
+        setProfile(null);
+        setUsage(null);
+        return;
+      }
+
+      try {
+        // First query public.profiles directly via Supabase RLS
+        const { data: profData } = await supabase
+          .from('profiles')
+          .select('id, email, full_name, avatar_url, role, is_blocked')
+          .eq('id', currentSession.user.id)
+          .maybeSingle();
+
+        if (profData) {
+          setProfile(profData as UserProfile);
+        } else {
+          // Fallback optimistic profile while server API auto-provisions
+          const email = currentSession.user.email || '';
+          const isDefaultAdmin = email.toLowerCase() === ADMIN_EMAIL;
+          setProfile({
+            id: currentSession.user.id,
+            email,
+            full_name:
+              (currentSession.user.user_metadata?.full_name as string) ||
+              (currentSession.user.user_metadata?.name as string) ||
+              email.split('@')[0] ||
+              'User',
+            avatar_url:
+              (currentSession.user.user_metadata?.avatar_url as string) ||
+              (currentSession.user.user_metadata?.picture as string) ||
+              null,
+            role: isDefaultAdmin ? 'admin' : 'user',
+            is_blocked: false,
+          });
+        }
+
+        const isAdminRole =
+          profData?.role === 'admin' ||
+          currentSession.user.email?.toLowerCase() === ADMIN_EMAIL;
+
+        const targetProjectId = projectIdOverride || activeProjectIdRef.current || DEFAULT_PROJECT_ID;
+        await loadUsageForProject(currentSession, targetProjectId, isAdminRole);
+      } catch (err) {
+        console.error('Failed to load profile/usage state:', err);
+      }
+    },
+    [loadUsageForProject]
+  );
 
   useEffect(() => {
     if (!supabase) {
@@ -151,7 +178,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [loadAccountState]);
 
   const refreshAccount = useCallback(async () => {
-    await loadAccountState(session);
+    await loadAccountState(session, activeProjectIdRef.current);
   }, [loadAccountState, session]);
 
   const signInWithGoogle = async (): Promise<AuthResult> => {
@@ -227,8 +254,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const closeAuthModal = () => setIsAuthModalOpen(false);
-  const openDemoModal = (project: ProjectItem) => setActiveDemoProject(project);
-  const closeDemoModal = () => setActiveDemoProject(null);
+  const openDemoModal = (project: ProjectItem) => {
+    activeProjectIdRef.current = project.id;
+    setActiveDemoProject(project);
+    if (session) {
+      void loadUsageForProject(session, project.id);
+    }
+  };
+  const closeDemoModal = () => {
+    activeProjectIdRef.current = DEFAULT_PROJECT_ID;
+    setActiveDemoProject(null);
+  };
   const openAdminModal = () => setIsAdminModalOpen(true);
   const closeAdminModal = () => setIsAdminModalOpen(false);
 
