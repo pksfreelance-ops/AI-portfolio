@@ -1,0 +1,1195 @@
+{
+  "name": "Meta Messenger AI Sales Automation + Website 20-SMS Demo",
+  "nodes": [
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "meta-messenger-sales-automation",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "0fe3f46b-d6af-4327-ab83-4c5fef588e53",
+      "name": "Webhook: Facebook Messenger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [0, 352],
+      "webhookId": "becb0dc8-aa6a-4c8d-9a55-3545e9a5fd7d",
+      "notes": "Meta Messenger webhook. Set META_VERIFY_TOKEN in n8n Variables (defaults to pk-bd for testing)."
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sales-agent-web-demo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-1111-4222-8333-444455556666",
+      "name": "Webhook: Website Sales Demo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [1184, 352],
+      "webhookId": "f1e2d3c4-b5a6-4789-9012-3456789abcde",
+      "notes": "POST endpoint called by /api/doctor-chat (projectId=facebook-sales-agent) for the 20-SMS website demo."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "web-page-id",
+              "name": "pageId",
+              "value": "web-demo",
+              "type": "string"
+            },
+            {
+              "id": "web-psid",
+              "name": "customerPsid",
+              "value": "={{ $json.body?.user?.id ?? $json.body?.sessionId ?? 'web-user' }}",
+              "type": "string"
+            },
+            {
+              "id": "web-mid",
+              "name": "messageId",
+              "value": "={{ 'web-' + $now.toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "web-text",
+              "name": "messageText",
+              "value": "={{ ($json.body?.chatInput ?? $json.body?.message ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "web-ts",
+              "name": "messageTimestamp",
+              "value": "={{ String($now.toMillis()) }}",
+              "type": "string"
+            },
+            {
+              "id": "web-session",
+              "name": "sessionId",
+              "value": "={{ $json.body?.sessionId ?? ('facebook-sales-agent:' + ($json.body?.user?.id ?? 'web-user')) }}",
+              "type": "string"
+            },
+            {
+              "id": "web-flag",
+              "name": "isWebDemo",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2c3d4e5-2222-4333-8444-555566667777",
+      "name": "Normalize Web Demo Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [1408, 352]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "check-hub-mode",
+              "leftValue": "={{ $('Webhook: Facebook Messenger').item.json.query?.['hub.mode'] ?? $('Webhook: Facebook Messenger').item.json.query?.hub_mode ?? '' }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "subscribe"
+            },
+            {
+              "id": "check-verify-token",
+              "leftValue": "={{ $('Webhook: Facebook Messenger').item.json.query?.['hub.verify_token'] ?? $('Webhook: Facebook Messenger').item.json.query?.hub_verify_token ?? '' }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "={{ $vars.META_VERIFY_TOKEN || 'pk-bd' }}"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6d1edd47-8dd3-416a-bc52-9bcb6df4cc3c",
+      "name": "Verify Meta Handshake",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [736, 48]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $('Webhook: Facebook Messenger').item.json.query?.['hub.challenge'] ?? $('Webhook: Facebook Messenger').item.json.query?.hub_challenge ?? '' }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "90e5e8f3-c70f-410b-b33c-3e3747242cf8",
+      "name": "Respond Webhook Challenge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [960, -48]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"error\": \"forbidden\", \"message\": \"Meta webhook verification failed\" } }}",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "id": "1f490d21-6297-428c-8b01-786be6127818",
+      "name": "Reject Invalid Verification",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [960, 144]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "EVENT_RECEIVED",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "4e3126cf-4e73-41c4-ada8-1cd951e77ba5",
+      "name": "Acknowledge Meta Event",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [288, 688]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.entry",
+        "options": {}
+      },
+      "id": "305e00ce-e503-4fd7-9238-127455e84c79",
+      "name": "Split Webhook Entries",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [512, 688]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "messaging",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "id",
+        "options": {}
+      },
+      "id": "93b8cd50-4203-4498-8ee3-6f1437285ef1",
+      "name": "Split Messaging Events",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [736, 688]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "not-echo",
+              "leftValue": "={{ Boolean($json.messaging?.message?.is_echo ?? $json.message?.is_echo) }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              },
+              "rightValue": ""
+            },
+            {
+              "id": "not-from-page",
+              "leftValue": "={{ ($json.messaging?.sender?.id ?? $json.sender?.id ?? '') !== ($json.id ?? $json.messaging?.recipient?.id ?? $json.recipient?.id ?? '') }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            },
+            {
+              "id": "not-delivery-or-read",
+              "leftValue": "={{ Boolean($json.messaging?.delivery ?? $json.delivery ?? $json.messaging?.read ?? $json.read) }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b1f3e567-762b-4dc9-8ef4-22ab6c6da691",
+      "name": "Filter Unsupported Events",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [960, 688],
+      "notes": "Drops echo messages (is_echo), page-originated messages, delivery receipts, read receipts, and empty payloads."
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "is-text-msg",
+                    "leftValue": "={{ ($json.messaging?.message?.text ?? $json.message?.text ?? '').trim() }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text_message"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "is-postback",
+                    "leftValue": "={{ ($json.messaging?.postback?.title ?? $json.postback?.title ?? '').trim() }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "postback"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Unsupported Event"
+        }
+      },
+      "id": "f461bd4d-806a-4671-9c84-ef87ff1713c3",
+      "name": "Switch Event Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [1184, 672]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ext-page-id",
+              "name": "pageId",
+              "value": "={{ $json.id ?? $json.messaging?.recipient?.id ?? $json.recipient?.id ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "ext-psid",
+              "name": "customerPsid",
+              "value": "={{ $json.messaging?.sender?.id ?? $json.sender?.id ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "ext-mid",
+              "name": "messageId",
+              "value": "={{ $json.messaging?.message?.mid ?? $json.message?.mid ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "ext-text",
+              "name": "messageText",
+              "value": "={{ ($json.messaging?.message?.text ?? $json.message?.text ?? $json.messaging?.postback?.title ?? $json.postback?.title ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "ext-ts",
+              "name": "messageTimestamp",
+              "value": "={{ String($json.messaging?.timestamp ?? $json.timestamp ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "ext-session",
+              "name": "sessionId",
+              "value": "={{ ($json.id ?? 'fb') + ':' + ($json.messaging?.sender?.id ?? $json.sender?.id ?? 'unknown') }}",
+              "type": "string"
+            },
+            {
+              "id": "ext-web-flag",
+              "name": "isWebDemo",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1ae0c03f-0f95-4d63-a743-9d87a493a6d4",
+      "name": "Extract Customer PSID & Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [1408, 592]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "uni-page-id",
+              "name": "pageId",
+              "value": "={{ $json.pageId }}",
+              "type": "string"
+            },
+            {
+              "id": "uni-psid",
+              "name": "customerPsid",
+              "value": "={{ $json.customerPsid }}",
+              "type": "string"
+            },
+            {
+              "id": "uni-mid",
+              "name": "messageId",
+              "value": "={{ $json.messageId }}",
+              "type": "string"
+            },
+            {
+              "id": "uni-text",
+              "name": "messageText",
+              "value": "={{ $json.messageText }}",
+              "type": "string"
+            },
+            {
+              "id": "uni-ts",
+              "name": "messageTimestamp",
+              "value": "={{ $json.messageTimestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "uni-session",
+              "name": "sessionId",
+              "value": "={{ $json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "uni-web-flag",
+              "name": "isWebDemo",
+              "value": "={{ Boolean($json.isWebDemo) }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c3d4e5f6-3333-4444-8555-666677778888",
+      "name": "Unified Customer Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [1580, 448]
+    },
+    {
+      "parameters": {},
+      "id": "da1baf69-8b61-45af-a8c5-230caa1dc5dc",
+      "name": "Ignore Unsupported Event",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1408, 784]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1jvP-xBAhzEkFRaEWnfV_wQXveX_yQs-0YStd14p6nbY",
+          "cachedResultName": "Business_Database_updated"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "saari database",
+          "cachedResultName": "saari database"
+        },
+        "options": {}
+      },
+      "id": "c0e32c2b-b854-4837-abf7-dfcdca238ad2",
+      "name": "Retrieve Product Information",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1744, 448],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BZLEfxRkYCtAOOV5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cat-json",
+              "name": "productCatalogJson",
+              "value": "={{ $('Retrieve Product Information').all().map(item => item.json).toJsonString() }}",
+              "type": "string"
+            },
+            {
+              "id": "cat-msg",
+              "name": "messageText",
+              "value": "={{ $('Unified Customer Context').item.json.messageText }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "db6940b9-5aa4-49b9-85e1-433b639f5e58",
+      "name": "Attach Product Catalog Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [1968, 448],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Customer Message: {{ $('Unified Customer Context').item.json.messageText }}\nAvailable Product Catalog JSON: {{ $json.productCatalogJson }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a persuasive, accurate Facebook Page AI Sales Agent.\nCurrent date: {{ $now.toISO() }}\nCustomer PSID: {{ $('Unified Customer Context').item.json.customerPsid }}\n\nRules:\n- Support Bengali, English, and Banglish naturally, matching the customer's language.\n- Answer product, price, availability, comparison, delivery, and order inquiries using ONLY the provided product catalog and lookup tools.\n- Never invent prices, stock counts, or order statuses.\n- Set isHighIntent=true and intentLevel='high' when the customer expresses purchase intent, asks to order, shares phone/address, or asks about bulk/urgent buying.\n- Extract customerName and customerPhone if mentioned in the conversation; otherwise leave empty strings.\n- Keep replyText concise, friendly, and ready to send in Facebook Messenger.",
+          "maxIterations": 25,
+          "enableStreaming": false
+        }
+      },
+      "id": "48f6b17f-2e9e-4c76-909b-c8084c64d27c",
+      "name": "Gemini AI Sales Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [2240, 448],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {
+          "maxOutputTokens": 2048,
+          "temperature": 0.4
+        }
+      },
+      "id": "62a82d35-93a1-40b1-8b41-9ef82762e0f4",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [2384, 896],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Unified Customer Context').item.json.sessionId }}",
+        "contextWindowLength": 30
+      },
+      "id": "d07f8dbf-b968-426d-840c-bd0bd7bce612",
+      "name": "Messenger Sales Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [2192, 688]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Read Order status sheet (columns: Customer_Name, Phone, Address, Product_Name, Price_BDT) when a customer asks about their order details or booked items.",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1jvP-xBAhzEkFRaEWnfV_wQXveX_yQs-0YStd14p6nbY",
+          "cachedResultName": "Business_Database_updated"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Order status",
+          "cachedResultName": "Order status"
+        },
+        "options": {}
+      },
+      "id": "0a31d255-f175-4812-ad5a-54c577f8b7ea",
+      "name": "Lookup Order Details",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [2320, 688],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BZLEfxRkYCtAOOV5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Read customer database sheet (columns: Customer ID, Customer Name, Customer Contact Number) to check existing customer records.",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1jvP-xBAhzEkFRaEWnfV_wQXveX_yQs-0YStd14p6nbY",
+          "cachedResultName": "Business_Database_updated"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "customer database",
+          "cachedResultName": "customer database"
+        },
+        "options": {}
+      },
+      "id": "3eb281b0-3669-4bcd-bfac-58dc4310405b",
+      "name": "Lookup Customer Profile",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [2448, 688],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BZLEfxRkYCtAOOV5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Read Delivery Status sheet (columns: order id, customer name, payment confirmation, payment method) when a customer asks about payment confirmation, TrxID, payment method, or delivery status.",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1jvP-xBAhzEkFRaEWnfV_wQXveX_yQs-0YStd14p6nbY",
+          "cachedResultName": "Business_Database_updated"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Delivery Status",
+          "cachedResultName": "Delivery Status"
+        },
+        "options": {}
+      },
+      "id": "f6a7b8c9-6666-4777-8888-999900001111",
+      "name": "Lookup Delivery Status",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [2576, 832],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BZLEfxRkYCtAOOV5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"replyText\":{\"type\":\"string\"},\"intentLevel\":{\"type\":\"string\",\"enum\":[\"low\",\"medium\",\"high\"]},\"isHighIntent\":{\"type\":\"boolean\"},\"customerName\":{\"type\":\"string\"},\"customerPhone\":{\"type\":\"string\"},\"interestedProduct\":{\"type\":\"string\"},\"leadSummary\":{\"type\":\"string\"}},\"required\":[\"replyText\",\"intentLevel\",\"isHighIntent\",\"leadSummary\"]}",
+        "autoFix": true
+      },
+      "id": "53438269-c44b-475b-afbf-5cc6158bd770",
+      "name": "Parse Sales & Lead Output",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [2576, 688]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "stage-err",
+              "name": "errorMessage",
+              "value": "={{ $json.error?.message || $json.message || 'Sales agent pipeline error' }}",
+              "type": "string"
+            },
+            {
+              "id": "stage-psid",
+              "name": "customerPsid",
+              "value": "={{ $('Unified Customer Context').item.json.customerPsid }}",
+              "type": "string"
+            },
+            {
+              "id": "stage-web-flag",
+              "name": "isWebDemo",
+              "value": "={{ Boolean($('Unified Customer Context').item.json.isWebDemo) }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7cd88eb7-4165-414e-b032-ae15cb7cfd10",
+      "name": "Record Agent Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [3728, 864]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "check-web-demo-err",
+              "leftValue": "={{ Boolean($json.isWebDemo) }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a7b8c9d0-7777-4888-8999-000011112222",
+      "name": "Route Web Demo Error",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [3952, 864]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"error\": $json.errorMessage || \"Sales agent pipeline error\", \"customerPsid\": $json.customerPsid || \"\" } }}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "id": "b8c9d0e1-8888-4999-8000-111122223333",
+      "name": "Respond Error to Website Demo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [4176, 864]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-reply-text",
+              "leftValue": "={{ ($json.output?.replyText ?? '').trim() }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a4becaf5-8bb4-47f3-acd3-cc857a3d510e",
+      "name": "Validate AI Response",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [3056, 464]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "val-reply",
+              "name": "replyText",
+              "value": "={{ $('Gemini AI Sales Agent').item.json.output.replyText }}",
+              "type": "string"
+            },
+            {
+              "id": "val-intent",
+              "name": "isHighIntent",
+              "value": "={{ Boolean($('Gemini AI Sales Agent').item.json.output.isHighIntent) }}",
+              "type": "boolean"
+            },
+            {
+              "id": "val-name",
+              "name": "customerName",
+              "value": "={{ $('Gemini AI Sales Agent').item.json.output.customerName ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "val-phone",
+              "name": "customerPhone",
+              "value": "={{ $('Gemini AI Sales Agent').item.json.output.customerPhone ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "val-summary",
+              "name": "leadSummary",
+              "value": "={{ $('Gemini AI Sales Agent').item.json.output.leadSummary ?? '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2e88a3aa-0189-4224-8e42-ebb3c3326b0a",
+      "name": "Prepare Validated Reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [3280, 368]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb-reply",
+              "name": "replyText",
+              "value": "Thank you for messaging us! Our sales team is checking your request and will reply shortly.",
+              "type": "string"
+            },
+            {
+              "id": "fb-intent",
+              "name": "isHighIntent",
+              "value": "={{ false }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5a5bccd3-0122-44ca-8aee-94618b6b568f",
+      "name": "Build Safe Fallback Reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [3280, 560]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "check-web-demo",
+              "leftValue": "={{ Boolean($('Unified Customer Context').item.json.isWebDemo) }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d4e5f6a7-4444-4555-8666-777788889999",
+      "name": "Route Web Demo vs Meta",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [3420, 320]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"output\": $json.replyText, \"isHighIntent\": Boolean($json.isHighIntent), \"customerName\": $json.customerName || \"\", \"customerPhone\": $json.customerPhone || \"\", \"leadSummary\": $json.leadSummary || \"\" } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "e5f6a7b8-5555-4666-8777-888899990000",
+      "name": "Respond to Website Demo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [3680, 224]
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "id": "e9c658be-26df-4414-8b5a-00b48eb01548",
+      "name": "10-Second Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [3504, 464],
+      "webhookId": "fb4d07ed-064c-44fe-8c1c-fb3f735ffad3",
+      "notes": "Simulates natural human typing delay before replying via Meta Graph API."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v25.0/{{ $('Unified Customer Context').item.json.pageId }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"recipient\": { \"id\": $(\"Unified Customer Context\").item.json.customerPsid }, \"messaging_type\": \"RESPONSE\", \"message\": { \"text\": $(\"10-Second Wait\").item.json.replyText } } }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "d948ec53-2cb8-4e95-b07c-77ad594faa51",
+      "name": "Meta Graph API - Send Message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [3728, 464],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "notes": "Requires Facebook Page Access Token credential (httpTemplatedCustomAuth)."
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1jvP-xBAhzEkFRaEWnfV_wQXveX_yQs-0YStd14p6nbY",
+          "cachedResultName": "Business_Database_updated"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "customer database",
+          "cachedResultName": "customer database"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Customer ID"
+          ],
+          "value": {
+            "Customer ID": "={{ $('Unified Customer Context').item.json.customerPsid }}",
+            "Customer Name": "={{ $('10-Second Wait').item.json.customerName || 'Facebook Lead' }}",
+            "Customer Contact Number": "={{ $('10-Second Wait').item.json.customerPhone || 'Not Provided' }}"
+          },
+          "schema": [
+            {
+              "id": "Customer ID",
+              "displayName": "Customer ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Contact Number",
+              "displayName": "Customer Contact Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b166127b-2007-49eb-b4a9-f0564469f28b",
+      "name": "Lead Qualification & Database Update",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [3952, 464],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BZLEfxRkYCtAOOV5",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "high-intent-check",
+              "leftValue": "={{ Boolean($('10-Second Wait').item.json.isHighIntent) }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e191c50f-1575-4af5-b97f-5e9a4fd33f35",
+      "name": "Check High-Intent Lead",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [4176, 464]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v25.0/{{ $('Unified Customer Context').item.json.pageId }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"recipient\": { \"id\": $vars.META_ADMIN_PSID || \"\" }, \"messaging_type\": \"MESSAGE_TAG\", \"tag\": \"CONFIRMED_EVENT_UPDATE\", \"message\": { \"text\": \"High-Intent Lead Alert! PSID: \" + $(\"Unified Customer Context\").item.json.customerPsid + \" | Summary: \" + ($(\"10-Second Wait\").item.json.leadSummary || $(\"Unified Customer Context\").item.json.messageText) } } }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "3dd0430f-acff-4b64-8501-64c4a5aed9e8",
+      "name": "Admin Notification (High-Intent Leads)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [4400, 464],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "notes": "Set META_ADMIN_PSID in n8n Variables (or replace with your admin PSID / Slack / email node) to receive high-intent lead alerts."
+    }
+  ],
+  "connections": {
+    "Webhook: Facebook Messenger": {
+      "main": [
+        [{ "node": "Verify Meta Handshake", "type": "main", "index": 0 }],
+        [{ "node": "Acknowledge Meta Event", "type": "main", "index": 0 }]
+      ]
+    },
+    "Webhook: Website Sales Demo": {
+      "main": [
+        [{ "node": "Normalize Web Demo Input", "type": "main", "index": 0 }]
+      ]
+    },
+    "Normalize Web Demo Input": {
+      "main": [
+        [{ "node": "Unified Customer Context", "type": "main", "index": 0 }]
+      ]
+    },
+    "Verify Meta Handshake": {
+      "main": [
+        [{ "node": "Respond Webhook Challenge", "type": "main", "index": 0 }],
+        [{ "node": "Reject Invalid Verification", "type": "main", "index": 0 }]
+      ]
+    },
+    "Acknowledge Meta Event": {
+      "main": [
+        [{ "node": "Split Webhook Entries", "type": "main", "index": 0 }]
+      ]
+    },
+    "Split Webhook Entries": {
+      "main": [
+        [{ "node": "Split Messaging Events", "type": "main", "index": 0 }]
+      ]
+    },
+    "Split Messaging Events": {
+      "main": [
+        [{ "node": "Filter Unsupported Events", "type": "main", "index": 0 }]
+      ]
+    },
+    "Filter Unsupported Events": {
+      "main": [
+        [{ "node": "Switch Event Type", "type": "main", "index": 0 }]
+      ]
+    },
+    "Switch Event Type": {
+      "main": [
+        [{ "node": "Extract Customer PSID & Message", "type": "main", "index": 0 }],
+        [{ "node": "Extract Customer PSID & Message", "type": "main", "index": 0 }],
+        [{ "node": "Ignore Unsupported Event", "type": "main", "index": 0 }]
+      ]
+    },
+    "Extract Customer PSID & Message": {
+      "main": [
+        [{ "node": "Unified Customer Context", "type": "main", "index": 0 }]
+      ]
+    },
+    "Unified Customer Context": {
+      "main": [
+        [{ "node": "Retrieve Product Information", "type": "main", "index": 0 }]
+      ]
+    },
+    "Retrieve Product Information": {
+      "main": [
+        [{ "node": "Attach Product Catalog Context", "type": "main", "index": 0 }]
+      ]
+    },
+    "Attach Product Catalog Context": {
+      "main": [
+        [{ "node": "Gemini AI Sales Agent", "type": "main", "index": 0 }]
+      ]
+    },
+    "Gemini AI Sales Agent": {
+      "main": [
+        [{ "node": "Validate AI Response", "type": "main", "index": 0 }],
+        [{ "node": "Record Agent Error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          { "node": "Gemini AI Sales Agent", "type": "ai_languageModel", "index": 0 },
+          { "node": "Parse Sales & Lead Output", "type": "ai_languageModel", "index": 0 }
+        ]
+      ]
+    },
+    "Messenger Sales Memory": {
+      "ai_memory": [
+        [{ "node": "Gemini AI Sales Agent", "type": "ai_memory", "index": 0 }]
+      ]
+    },
+    "Lookup Order Details": {
+      "ai_tool": [
+        [{ "node": "Gemini AI Sales Agent", "type": "ai_tool", "index": 0 }]
+      ]
+    },
+    "Lookup Customer Profile": {
+      "ai_tool": [
+        [{ "node": "Gemini AI Sales Agent", "type": "ai_tool", "index": 0 }]
+      ]
+    },
+    "Lookup Delivery Status": {
+      "ai_tool": [
+        [{ "node": "Gemini AI Sales Agent", "type": "ai_tool", "index": 0 }]
+      ]
+    },
+    "Record Agent Error": {
+      "main": [
+        [{ "node": "Route Web Demo Error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Route Web Demo Error": {
+      "main": [
+        [{ "node": "Respond Error to Website Demo", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Parse Sales & Lead Output": {
+      "ai_outputParser": [
+        [{ "node": "Gemini AI Sales Agent", "type": "ai_outputParser", "index": 0 }]
+      ]
+    },
+    "Validate AI Response": {
+      "main": [
+        [{ "node": "Prepare Validated Reply", "type": "main", "index": 0 }],
+        [{ "node": "Build Safe Fallback Reply", "type": "main", "index": 0 }]
+      ]
+    },
+    "Prepare Validated Reply": {
+      "main": [
+        [{ "node": "Route Web Demo vs Meta", "type": "main", "index": 0 }]
+      ]
+    },
+    "Build Safe Fallback Reply": {
+      "main": [
+        [{ "node": "Route Web Demo vs Meta", "type": "main", "index": 0 }]
+      ]
+    },
+    "Route Web Demo vs Meta": {
+      "main": [
+        [{ "node": "Respond to Website Demo", "type": "main", "index": 0 }],
+        [{ "node": "10-Second Wait", "type": "main", "index": 0 }]
+      ]
+    },
+    "10-Second Wait": {
+      "main": [
+        [{ "node": "Meta Graph API - Send Message", "type": "main", "index": 0 }]
+      ]
+    },
+    "Meta Graph API - Send Message": {
+      "main": [
+        [{ "node": "Lead Qualification & Database Update", "type": "main", "index": 0 }]
+      ]
+    },
+    "Lead Qualification & Database Update": {
+      "main": [
+        [{ "node": "Check High-Intent Lead", "type": "main", "index": 0 }]
+      ]
+    },
+    "Check High-Intent Lead": {
+      "main": [
+        [{ "node": "Admin Notification (High-Intent Leads)", "type": "main", "index": 0 }]
+      ]
+    }
+  }
+}
