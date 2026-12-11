@@ -16,7 +16,7 @@ const PROJECT_CONFIG = {
     defaultLimit: 20,
     getWebhookUrl: () =>
       process.env.N8N_SALES_WEBHOOK_URL ||
-      'https://guss005.app.n8n.cloud/webhook/sales-agent-web-demo',
+      'https://guss006.app.n8n.cloud/webhook/sales-agent-web-demo',
   },
 } as const;
 
