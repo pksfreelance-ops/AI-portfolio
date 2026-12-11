@@ -18,6 +18,7 @@ function normalizeSheetPayload(payload: unknown): {
   products: Record<string, unknown>[];
   orders: Record<string, unknown>[];
   customers: Record<string, unknown>[];
+  deliveries: Record<string, unknown>[];
 } {
   let root: unknown = payload;
   if (Array.isArray(root) && root.length > 0) {
@@ -41,10 +42,13 @@ function normalizeSheetPayload(payload: unknown): {
       customers: Array.isArray(source.customers)
         ? (source.customers as Record<string, unknown>[])
         : [],
+      deliveries: Array.isArray(source.deliveries)
+        ? (source.deliveries as Record<string, unknown>[])
+        : [],
     };
   }
 
-  return { products: [], orders: [], customers: [] };
+  return { products: [], orders: [], customers: [], deliveries: [] };
 }
 
 export async function GET(request: Request) {
@@ -107,6 +111,7 @@ export async function GET(request: Request) {
           products: [],
           orders: [],
           customers: [],
+          deliveries: [],
         },
         { status: 502 }
       );
@@ -121,6 +126,7 @@ export async function GET(request: Request) {
           products: [],
           orders: [],
           customers: [],
+          deliveries: [],
         },
         { status: 502 }
       );
@@ -137,6 +143,7 @@ export async function GET(request: Request) {
           products: [],
           orders: [],
           customers: [],
+          deliveries: [],
         },
         { status: 502 }
       );
