@@ -67,6 +67,15 @@ export const AdminDashboardModal: React.FC = () => {
     }
   }, [isAdminModalOpen, isAdmin, fetchAdminData]);
 
+  useEffect(() => {
+    if (!isAdminModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeAdminModal();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isAdminModalOpen, closeAdminModal]);
+
   if (!isAdmin || !isAdminModalOpen) return null;
 
   const handleResetQuota = async (targetUserId: string) => {
@@ -145,32 +154,35 @@ export const AdminDashboardModal: React.FC = () => {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[105] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div
+        data-lenis-prevent
+        className="fixed inset-0 z-[105] flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+      >
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={closeAdminModal}
-          className="fixed inset-0 bg-slate-950/85 backdrop-blur-xl"
+          className="fixed inset-0 bg-[#0F2419]/50 dark:bg-slate-950/85 backdrop-blur-xl"
         />
 
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 20 }}
-          className="relative w-full max-w-5xl max-h-[88vh] flex flex-col rounded-3xl glass-panel-glow bg-slate-950/95 border border-purple-500/35 overflow-hidden z-10 shadow-2xl"
+          className="relative w-full max-w-5xl max-h-[88vh] flex flex-col rounded-3xl bg-white/95 dark:bg-slate-950/95 border border-emerald-600/25 dark:border-emerald-500/35 overflow-hidden z-10 shadow-2xl"
         >
           {/* Header */}
-          <div className="p-6 border-b border-white/10 flex flex-wrap items-center justify-between gap-4 bg-slate-900/70">
+          <div className="p-6 border-b border-emerald-900/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-4 bg-[#F4F7F0]/95 dark:bg-slate-900/70">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-purple-500/20 border border-purple-400/40 text-purple-300 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-emerald-600/10 dark:bg-emerald-500/20 border border-emerald-600/25 dark:border-emerald-400/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
                 {getIcon('ShieldCheck', { size: 22 })}
               </div>
               <div>
-                <h3 className="font-display font-extrabold text-xl text-white">
+                <h3 className="font-display font-extrabold text-xl text-[#0F2419] dark:text-white">
                   Admin Command Center
                 </h3>
-                <p className="text-xs font-mono text-slate-400">
+                <p className="text-xs font-mono text-slate-600 dark:text-slate-400">
                   Manage Demo Users, 5-SMS Trial Quotas &amp; Contact Inquiries
                 </p>
               </div>
@@ -178,17 +190,19 @@ export const AdminDashboardModal: React.FC = () => {
 
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={fetchAdminData}
                 disabled={loading}
-                className="px-3.5 py-2 rounded-xl glass-panel border border-white/10 text-xs font-mono text-cyan-300 hover:text-white flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-white dark:bg-white/5 border border-emerald-900/15 dark:border-white/10 text-xs font-mono text-emerald-700 hover:text-emerald-900 dark:text-emerald-300 dark:hover:text-white flex items-center gap-1.5 cursor-pointer"
               >
                 {getIcon('RefreshCw', { size: 14, className: loading ? 'animate-spin' : '' })}
                 <span>Refresh</span>
               </button>
               <button
+                type="button"
                 onClick={closeAdminModal}
                 aria-label="Close Admin Panel"
-                className="p-2 rounded-full bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                className="p-2 rounded-full bg-emerald-950/5 hover:bg-emerald-950/10 dark:bg-white/5 dark:hover:bg-white/15 text-[#0F2419] dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer"
               >
                 {getIcon('X', { size: 18 })}
               </button>
@@ -196,25 +210,27 @@ export const AdminDashboardModal: React.FC = () => {
           </div>
 
           {/* Summary Bar + Tabs */}
-          <div className="px-6 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
+          <div className="px-6 py-4 border-b border-emerald-900/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() => setActiveTab('users')}
                 className={`px-4 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 cursor-pointer transition-all ${
                   activeTab === 'users'
-                    ? 'bg-gradient-to-r from-purple-600 to-cyan-500 text-white'
-                    : 'glass-panel text-slate-400 hover:text-white'
+                    ? 'bg-gradient-to-r from-emerald-700 to-teal-600 text-white shadow'
+                    : 'bg-[#F4F7F0] dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-slate-600 hover:text-[#0F2419] dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 {getIcon('Users', { size: 14 })}
                 <span>Demo Users ({users.length})</span>
               </button>
               <button
+                type="button"
                 onClick={() => setActiveTab('inquiries')}
                 className={`px-4 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 cursor-pointer transition-all ${
                   activeTab === 'inquiries'
-                    ? 'bg-gradient-to-r from-purple-600 to-cyan-500 text-white'
-                    : 'glass-panel text-slate-400 hover:text-white'
+                    ? 'bg-gradient-to-r from-emerald-700 to-teal-600 text-white shadow'
+                    : 'bg-[#F4F7F0] dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-slate-600 hover:text-[#0F2419] dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 {getIcon('Mail', { size: 14 })}
@@ -224,21 +240,21 @@ export const AdminDashboardModal: React.FC = () => {
           </div>
 
           {/* Body */}
-          <div className="flex-1 overflow-y-auto p-6">
+          <div data-lenis-prevent className="flex-1 overflow-y-auto p-6">
             {errorMsg && (
-              <div className="mb-4 p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200">
+              <div className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-500/40 text-xs text-rose-800 dark:text-rose-200">
                 {errorMsg}
               </div>
             )}
 
             {loading && users.length === 0 ? (
-              <div className="py-16 text-center text-sm font-mono text-slate-400">
+              <div className="py-16 text-center text-sm font-mono text-slate-600 dark:text-slate-400">
                 Loading admin records...
               </div>
             ) : activeTab === 'users' ? (
               <div className="space-y-3">
                 {users.length === 0 ? (
-                  <p className="text-sm text-slate-400 text-center py-10">
+                  <p className="text-sm text-slate-600 dark:text-slate-400 text-center py-10">
                     No registered users yet.
                   </p>
                 ) : (
@@ -250,49 +266,51 @@ export const AdminDashboardModal: React.FC = () => {
                     return (
                       <div
                         key={u.id}
-                        className="glass-panel rounded-2xl p-4 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                        className="rounded-2xl p-4 bg-[#FAFBF7] dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                       >
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-display font-bold text-white text-sm">
+                            <span className="font-display font-bold text-[#0F2419] dark:text-white text-sm">
                               {u.full_name || 'Unnamed User'}
                             </span>
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
                                 u.role === 'admin'
-                                  ? 'bg-purple-500/20 text-purple-300 border border-purple-400/30'
-                                  : 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/25'
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-600/30 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/30'
+                                  : 'bg-teal-100 text-teal-800 border border-teal-600/25 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-400/25'
                               }`}
                             >
                               {u.role}
                             </span>
                             {u.is_blocked && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-rose-100 text-rose-800 border border-rose-500/30 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/30">
                                 BLOCKED
                               </span>
                             )}
                           </div>
-                          <p className="text-xs font-mono text-slate-400 mt-0.5">{u.email}</p>
+                          <p className="text-xs font-mono text-slate-600 dark:text-slate-400 mt-0.5">{u.email}</p>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-slate-200">
+                          <span className="px-3 py-1 rounded-lg bg-white dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono text-[#0F2419] dark:text-slate-200">
                             Doctor AI: {u.role === 'admin' ? `${used} (∞)` : `${used} / ${max} SMS`}
                           </span>
 
                           {u.role !== 'admin' && (
                             <>
                               <button
+                                type="button"
                                 onClick={() => handleResetQuota(u.id)}
                                 disabled={actionBusyId === u.id}
-                                className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 text-xs font-mono text-cyan-300 cursor-pointer disabled:opacity-50"
+                                className="px-3 py-1.5 rounded-lg bg-emerald-600/10 hover:bg-emerald-600/20 border border-emerald-600/30 text-xs font-mono text-emerald-800 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:border-emerald-400/30 dark:text-emerald-300 cursor-pointer disabled:opacity-50"
                               >
                                 Reset 5 SMS
                               </button>
                               <button
+                                type="button"
                                 onClick={() => handleToggleBlock(u.id, u.is_blocked)}
                                 disabled={actionBusyId === u.id}
-                                className="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-xs font-mono text-rose-300 cursor-pointer disabled:opacity-50"
+                                className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-500/30 text-xs font-mono text-rose-700 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:border-rose-400/30 dark:text-rose-300 cursor-pointer disabled:opacity-50"
                               >
                                 {u.is_blocked ? 'Unblock' : 'Block'}
                               </button>
@@ -307,28 +325,28 @@ export const AdminDashboardModal: React.FC = () => {
             ) : (
               <div className="space-y-3">
                 {inquiries.length === 0 ? (
-                  <p className="text-sm text-slate-400 text-center py-10">
+                  <p className="text-sm text-slate-600 dark:text-slate-400 text-center py-10">
                     No contact inquiries received yet.
                   </p>
                 ) : (
                   inquiries.map((inq) => (
                     <div
                       key={inq.id}
-                      className="glass-panel rounded-2xl p-5 border border-white/10 space-y-2"
+                      className="rounded-2xl p-5 bg-[#FAFBF7] dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 space-y-2"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <span className="font-display font-bold text-white text-sm">
+                          <span className="font-display font-bold text-[#0F2419] dark:text-white text-sm">
                             {inq.name}
                           </span>{' '}
-                          <span className="text-xs font-mono text-cyan-300">({inq.email})</span>
+                          <span className="text-xs font-mono text-emerald-700 dark:text-emerald-300">({inq.email})</span>
                         </div>
 
                         <select
                           value={inq.status}
                           disabled={actionBusyId === inq.id}
                           onChange={(e) => handleStatusChange(inq.id, e.target.value)}
-                          className="px-2.5 py-1 rounded-lg bg-slate-900 border border-white/15 text-xs font-mono text-slate-200"
+                          className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-emerald-900/15 dark:border-white/15 text-xs font-mono text-[#0F2419] dark:text-slate-200"
                         >
                           <option value="unread">unread</option>
                           <option value="in_progress">in_progress</option>
@@ -336,8 +354,8 @@ export const AdminDashboardModal: React.FC = () => {
                           <option value="archived">archived</option>
                         </select>
                       </div>
-                      <p className="text-xs font-mono text-purple-300">{inq.subject}</p>
-                      <p className="text-xs text-slate-300 leading-relaxed">{inq.message}</p>
+                      <p className="text-xs font-mono text-emerald-700 dark:text-emerald-300">{inq.subject}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{inq.message}</p>
                     </div>
                   ))
                 )}
