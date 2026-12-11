@@ -28,26 +28,26 @@ const AnimatedShape: React.FC<{ mouse: { x: number; y: number } }> = ({ mouse })
         {/* Core Distorted Glowing Sphere */}
         <Sphere ref={meshRef} args={[1.4, 64, 64]} scale={1.2}>
           <MeshDistortMaterial
-            color="#7C3AED"
-            emissive="#4C1D95"
-            emissiveIntensity={0.6}
-            roughness={0.2}
-            metalness={0.8}
+            color="#059669"
+            emissive="#047857"
+            emissiveIntensity={0.45}
+            roughness={0.25}
+            metalness={0.6}
             distort={0.42}
             speed={2}
           />
         </Sphere>
 
-        {/* Outer Cyan Wireframe Cage */}
+        {/* Outer Emerald Wireframe Cage */}
         <mesh ref={wireframeRef} scale={1.65}>
           <icosahedronGeometry args={[1.2, 2]} />
           <meshStandardMaterial
-            color="#22D3EE"
+            color="#10B981"
             wireframe
             transparent
-            opacity={0.35}
-            emissive="#06B6D4"
-            emissiveIntensity={0.4}
+            opacity={0.42}
+            emissive="#059669"
+            emissiveIntensity={0.35}
           />
         </mesh>
       </group>
@@ -58,9 +58,9 @@ const AnimatedShape: React.FC<{ mouse: { x: number; y: number } }> = ({ mouse })
 // Resilient Fallback Component for Low-End Mobile or WebGL-Disabled Browsers
 const FallbackHeroVisual: React.FC = () => (
   <div className="relative w-full h-full flex items-center justify-center">
-    <div className="w-64 h-64 md:w-80 md:h-80 rounded-full bg-gradient-to-tr from-purple-600/40 via-blue-500/30 to-cyan-400/40 blur-2xl animate-pulse-glow" />
-    <div className="absolute w-48 h-48 md:w-60 md:h-60 rounded-full border border-purple-500/40 animate-spin-slow" />
-    <div className="absolute w-40 h-40 md:w-52 md:h-52 rounded-full border border-cyan-400/40 border-dashed animate-spin-slow" style={{ animationDirection: 'reverse' }} />
+    <div className="w-64 h-64 md:w-80 md:h-80 rounded-full bg-gradient-to-tr from-emerald-600/35 via-teal-500/25 to-green-500/35 blur-2xl animate-pulse-glow" />
+    <div className="absolute w-48 h-48 md:w-60 md:h-60 rounded-full border border-emerald-600/40 dark:border-emerald-400/40 animate-spin-slow" />
+    <div className="absolute w-40 h-40 md:w-52 md:h-52 rounded-full border border-teal-600/40 dark:border-teal-400/40 border-dashed animate-spin-slow" style={{ animationDirection: 'reverse' }} />
   </div>
 );
 
@@ -124,10 +124,10 @@ export const Hero3D: React.FC = () => {
             gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
             dpr={[1, 1.5]}
           >
-            <ambientLight intensity={0.7} />
+            <ambientLight intensity={0.85} />
             <directionalLight position={[10, 10, 5]} intensity={1.8} color="#FFFFFF" />
-            <pointLight position={[-10, -10, -5]} intensity={1.5} color="#22D3EE" />
-            <pointLight position={[0, 5, 0]} intensity={2} color="#7C3AED" />
+            <pointLight position={[-10, -10, -5]} intensity={1.5} color="#10B981" />
+            <pointLight position={[0, 5, 0]} intensity={2} color="#047857" />
             
             <AnimatedShape mouse={mouse} />
           </Canvas>
