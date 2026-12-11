@@ -5,17 +5,88 @@ import { personalInfo } from '../data';
 import { type DemoChatMessage } from '../lib/supabase';
 import { getIcon } from '../utils/icons';
 
-const INITIAL_GREETING: DemoChatMessage = {
-  id: 'initial-greeting',
-  role: 'assistant',
-  content:
-    'হ্যালো! আমি আপনার এআই ডাক্তার চ্যাটবট। আপনার স্বাস্থ্য সংক্রান্ত কোনো প্রশ্ন বা সমস্যা আছে কি? (বাংলা, Banglish বা English—যেকোনো ভাষায় লিখতে পারেন)',
+type DemoProjectId = 'doctor-ai-chatbot' | 'facebook-sales-agent';
+
+type SheetTabKey = 'products' | 'orders' | 'customers';
+
+interface DemoSheetData {
+  products: Record<string, unknown>[];
+  orders: Record<string, unknown>[];
+  customers: Record<string, unknown>[];
+}
+
+interface DemoUiConfig {
+  defaultMax: number;
+  icon: string;
+  subtitle: string;
+  assistantLabel: string;
+  thinkingText: string;
+  loginTitle: string;
+  loginDesc: string;
+  limitTitle: string;
+  limitDesc: (max: number) => string;
+  inputPlaceholder: string;
+  greeting: DemoChatMessage;
+  quickPrompts: string[];
+}
+
+const DEMO_CONFIGS: Record<DemoProjectId, DemoUiConfig> = {
+  'doctor-ai-chatbot': {
+    defaultMax: 5,
+    icon: 'Stethoscope',
+    subtitle: 'Trial Sandbox • Bengali / Banglish / English Medical Support',
+    assistantLabel: 'Dr. AI Assistant',
+    thinkingText: 'Doctor AI চিন্তা করছে...',
+    loginTitle: 'লাইভ ডেমো টেস্ট করতে লগইন করুন (ফ্রি ৫টি মেসেজ)',
+    loginDesc:
+      'Sign in instantly with Gmail or create a simple free account to unlock 5 live trial messages with the n8n Bengali Doctor AI Agent.',
+    limitTitle: 'আপনার ৫টি ফ্রি ট্রায়াল মেসেজ সম্পন্ন হয়েছে!',
+    limitDesc: (max) =>
+      `You have tested all ${max} trial messages. Want a custom Bengali/English AI Healthcare or Customer Support chatbot built for your own business?`,
+    inputPlaceholder: 'আপনার স্বাস্থ্য সমস্যা লিখুন (যেমন: পেটে ব্যথা, জ্বর)...',
+    greeting: {
+      id: 'initial-greeting-doctor',
+      role: 'assistant',
+      content:
+        'হ্যালো! আমি আপনার এআই ডাক্তার চ্যাটবট। আপনার স্বাস্থ্য সংক্রান্ত কোনো প্রশ্ন বা সমস্যা আছে কি? (বাংলা, Banglish বা English—যেকোনো ভাষায় লিখতে পারেন)',
+    },
+    quickPrompts: [
+      'আমার পেটে ব্যথা, আমি ভালো নাই রে ভাই। কী করব?',
+      '২ দিন ধরে হালকা জ্বর আর মাথা ব্যথা করছে।',
+      'গ্যাস্ট্রিকের জন্য ঘরোয়া প্রাথমিক পরামর্শ কী?',
+    ],
+  },
+  'facebook-sales-agent': {
+    defaultMax: 20,
+    icon: 'MessageCircle',
+    subtitle: 'Trial Sandbox • Fixed Business Store (Saari, Orders & Customers)',
+    assistantLabel: 'Sales AI Assistant',
+    thinkingText: 'Sales AI ক্যাটালগ ও অর্ডার চেক করছে...',
+    loginTitle: 'লাইভ সেলস ডেমো টেস্ট করতে লগইন করুন (ফ্রি ২০টি মেসেজ)',
+    loginDesc:
+      'Sign in instantly with Gmail or create a simple free account to unlock 20 live trial messages with the n8n AI Sales Agent & live Google Sheets store.',
+    limitTitle: 'আপনার ২০টি ফ্রি ট্রায়াল মেসেজ সম্পন্ন হয়েছে!',
+    limitDesc: (max) =>
+      `You have tested all ${max} trial messages. Want a custom Bengali/English AI Sales & Google Sheets automation built for your own business?`,
+    inputPlaceholder: 'শাড়ির দাম, অর্ডার স্ট্যাটাস বা কাস্টমার তথ্য জিজ্ঞাসা করুন...',
+    greeting: {
+      id: 'initial-greeting-sales',
+      role: 'assistant',
+      content:
+        'হ্যালো! আমি আপনার এআই সেলস অ্যাসিস্ট্যান্ট (Saari & Boutique Store)। আমাদের শাড়ির কালেকশন, দাম, অর্ডার স্ট্যাটাস বা ডেলিভারি সম্পর্কে বাংলা, Banglish বা English-এ জিজ্ঞাসা করুন! (পাশের Business Spreadsheet বাটনে ক্লিক করে লাইভ শিট দেখতে পারেন)',
+    },
+    quickPrompts: [
+      'আপনাদের কাছে কী কী জামদানি বা কাতান শাড়ি আছে এবং দাম কত?',
+      'amar order status ta check korte chai, phone number diye dekha jabe?',
+      'Do you have any Jamdani or Silk saree in stock with home delivery?',
+    ],
+  },
 };
 
-const QUICK_PROMPTS = [
-  'আমার পেটে ব্যথা, আমি ভালো নাই রে ভাই। কী করব?',
-  '২ দিন ধরে হালকা জ্বর আর মাথা ব্যথা করছে।',
-  'গ্যাস্ট্রিকের জন্য ঘরোয়া প্রাথমিক পরামর্শ কী?',
+const SHEET_TABS: { key: SheetTabKey; label: string }[] = [
+  { key: 'products', label: 'Products / Saari' },
+  { key: 'orders', label: 'Orders' },
+  { key: 'customers', label: 'Customers' },
 ];
 
 export const DoctorChatbotDemo: React.FC = () => {
@@ -32,14 +103,24 @@ export const DoctorChatbotDemo: React.FC = () => {
     isConfigured,
   } = useAuth();
 
-  const [messages, setMessages] = useState<DemoChatMessage[]>([INITIAL_GREETING]);
+  const projectId: DemoProjectId =
+    activeDemoProject?.id === 'facebook-sales-agent'
+      ? 'facebook-sales-agent'
+      : 'doctor-ai-chatbot';
+  const isSalesDemo = projectId === 'facebook-sales-agent';
+  const config = DEMO_CONFIGS[projectId];
+
+  const [messages, setMessages] = useState<DemoChatMessage[]>([config.greeting]);
   const [input, setInput] = useState('');
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [sending, setSending] = useState(false);
   const [errorBanner, setErrorBanner] = useState('');
+  const [showSheetPanel, setShowSheetPanel] = useState(false);
+  const [activeSheetTab, setActiveSheetTab] = useState<SheetTabKey>('products');
+  const [sheetData, setSheetData] = useState<DemoSheetData | null>(null);
+  const [sheetLoading, setSheetLoading] = useState(false);
+  const [sheetError, setSheetError] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const projectId = activeDemoProject?.id || 'doctor-ai-chatbot';
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -48,6 +129,57 @@ export const DoctorChatbotDemo: React.FC = () => {
   useEffect(() => {
     scrollToBottom();
   }, [messages, sending]);
+
+  useEffect(() => {
+    setShowSheetPanel(false);
+    setActiveSheetTab('products');
+    setSheetData(null);
+    setSheetError('');
+  }, [projectId, activeDemoProject]);
+
+  const fetchDemoSheet = async (forceRefresh = false) => {
+    if (!session?.access_token) {
+      openAuthModal('login');
+      return;
+    }
+    if (sheetData && !forceRefresh) return;
+
+    setSheetLoading(true);
+    setSheetError('');
+    try {
+      const res = await fetch('/api/demo-sheet', {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to load business spreadsheet.');
+      }
+      setSheetData({
+        products: Array.isArray(data.products) ? data.products : [],
+        orders: Array.isArray(data.orders) ? data.orders : [],
+        customers: Array.isArray(data.customers) ? data.customers : [],
+      });
+    } catch (err: any) {
+      console.error('Demo sheet fetch error:', err);
+      setSheetError(err.message || 'Could not load Google Sheet tabs.');
+    } finally {
+      setSheetLoading(false);
+    }
+  };
+
+  const handleToggleSheetPanel = () => {
+    if (!user || !session?.access_token) {
+      openAuthModal('login');
+      return;
+    }
+    const nextOpen = !showSheetPanel;
+    setShowSheetPanel(nextOpen);
+    if (nextOpen && !sheetData) {
+      fetchDemoSheet();
+    }
+  };
 
   useEffect(() => {
     if (!activeDemoProject) return;
@@ -61,7 +193,7 @@ export const DoctorChatbotDemo: React.FC = () => {
   // Fetch conversation history & live remaining quota when opened by logged-in user
   useEffect(() => {
     if (!activeDemoProject || !session?.access_token) {
-      setMessages([INITIAL_GREETING]);
+      setMessages([config.greeting]);
       setErrorBanner('');
       return;
     }
@@ -85,7 +217,7 @@ export const DoctorChatbotDemo: React.FC = () => {
         }
 
         const loaded: DemoChatMessage[] = Array.isArray(data.messages) ? data.messages : [];
-        setMessages(loaded.length > 0 ? [INITIAL_GREETING, ...loaded] : [INITIAL_GREETING]);
+        setMessages(loaded.length > 0 ? [config.greeting, ...loaded] : [config.greeting]);
       })
       .catch((err) => {
         if (!cancelled) {
@@ -100,12 +232,12 @@ export const DoctorChatbotDemo: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [activeDemoProject, session?.access_token, projectId, setUsage]);
+  }, [activeDemoProject, session?.access_token, projectId, setUsage, config.greeting]);
 
   if (!activeDemoProject) return null;
 
-  const remaining = isAdmin ? 999 : usage?.remaining ?? 5;
-  const maxMessages = usage?.maxMessages ?? 5;
+  const remaining = isAdmin ? 999 : usage?.remaining ?? config.defaultMax;
+  const maxMessages = usage?.maxMessages ?? config.defaultMax;
   const messagesUsed = usage?.messagesUsed ?? 0;
   const isLimitReached = !isAdmin && remaining <= 0;
 
@@ -199,18 +331,20 @@ export const DoctorChatbotDemo: React.FC = () => {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 24 }}
           transition={{ type: 'spring', damping: 26, stiffness: 300 }}
-          className="relative w-full max-w-3xl h-[88vh] max-h-[760px] flex flex-col rounded-3xl bg-white/95 dark:bg-slate-950/95 border border-emerald-600/25 dark:border-emerald-500/35 overflow-hidden z-10 shadow-2xl"
+          className={`relative w-full ${
+            isSalesDemo && showSheetPanel ? 'max-w-6xl' : 'max-w-3xl'
+          } h-[88vh] max-h-[780px] flex flex-col rounded-3xl bg-white/95 dark:bg-slate-950/95 border border-emerald-600/25 dark:border-emerald-500/35 overflow-hidden z-10 shadow-2xl transition-[max-width] duration-300`}
         >
           {/* Top Bar */}
           <div className="px-5 py-4 sm:px-7 border-b border-emerald-900/10 dark:border-white/10 bg-[#F4F7F0]/95 dark:bg-slate-900/70 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 p-[1.5px] shrink-0">
                 <div className="w-full h-full rounded-[14px] bg-white dark:bg-slate-950 flex items-center justify-center text-emerald-700 dark:text-emerald-300">
-                  {getIcon('Stethoscope', { size: 20 })}
+                  {getIcon(config.icon, { size: 20 })}
                 </div>
               </div>
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="font-display font-bold text-base sm:text-lg text-[#0F2419] dark:text-white">
                     {activeDemoProject.title}
                   </h3>
@@ -220,12 +354,26 @@ export const DoctorChatbotDemo: React.FC = () => {
                   </span>
                 </div>
                 <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
-                  Trial Sandbox • Bengali / Banglish / English Medical Support
+                  {config.subtitle}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 ml-auto">
+            <div className="flex items-center gap-2.5 ml-auto flex-wrap">
+              {isSalesDemo && (
+                <button
+                  type="button"
+                  onClick={handleToggleSheetPanel}
+                  className={`px-3 py-1.5 rounded-full text-xs font-mono font-bold border flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    showSheetPanel
+                      ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-400'
+                      : 'bg-white dark:bg-white/5 border-emerald-600/30 dark:border-emerald-400/35 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15'
+                  }`}
+                >
+                  {getIcon('Database', { size: 13 })}
+                  <span>{showSheetPanel ? 'Hide Spreadsheet' : 'View Business Spreadsheet'}</span>
+                </button>
+              )}
               {/* Quota / Admin Badge */}
               {user && (
                 <div
@@ -283,6 +431,109 @@ export const DoctorChatbotDemo: React.FC = () => {
             </div>
           )}
 
+          {/* Main Content: Optional Split Business Spreadsheet + Chat */}
+          <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+            {isSalesDemo && showSheetPanel && (
+              <div className="lg:w-[48%] h-[44%] lg:h-full border-b lg:border-b-0 lg:border-r border-emerald-900/10 dark:border-white/10 bg-[#FAFBF7] dark:bg-slate-900/60 flex flex-col min-h-0">
+                {/* Sheet Tabs & Refresh */}
+                <div className="px-4 py-3 border-b border-emerald-900/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 bg-[#F4F7F0] dark:bg-slate-900/90">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {SHEET_TABS.map((tab) => {
+                      const count = sheetData?.[tab.key]?.length;
+                      const isActive = activeSheetTab === tab.key;
+                      return (
+                        <button
+                          key={tab.key}
+                          type="button"
+                          onClick={() => setActiveSheetTab(tab.key)}
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold transition-colors cursor-pointer ${
+                            isActive
+                              ? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-slate-950 shadow-sm'
+                              : 'bg-white dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-emerald-900/10 dark:border-white/10 hover:border-emerald-600/35'
+                          }`}
+                        >
+                          {tab.label}
+                          {typeof count === 'number' ? ` (${count})` : ''}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => fetchDemoSheet(true)}
+                    disabled={sheetLoading}
+                    className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-white/5 border border-emerald-900/15 dark:border-white/10 text-[11px] font-mono text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-white/10 flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  >
+                    {getIcon('RefreshCw', { size: 12, className: sheetLoading ? 'animate-spin' : '' })}
+                    <span>Refresh</span>
+                  </button>
+                </div>
+
+                {/* Sheet Table Body */}
+                <div data-lenis-prevent className="flex-1 overflow-auto p-3">
+                  {sheetLoading ? (
+                    <div className="h-full flex items-center justify-center gap-2 text-xs font-mono text-slate-600 dark:text-slate-400">
+                      <span className="w-4 h-4 border-2 border-emerald-500/30 border-t-emerald-600 dark:border-t-emerald-400 rounded-full animate-spin" />
+                      <span>Loading live Google Sheets...</span>
+                    </div>
+                  ) : sheetError ? (
+                    <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-500/35 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2">
+                      {getIcon('AlertCircle', { size: 14, className: 'shrink-0 mt-0.5' })}
+                      <span>{sheetError}</span>
+                    </div>
+                  ) : (() => {
+                    const rows = sheetData?.[activeSheetTab] || [];
+                    if (rows.length === 0) {
+                      return (
+                        <div className="h-full flex items-center justify-center text-xs font-mono text-slate-500 dark:text-slate-400">
+                          No rows found in {activeSheetTab} sheet.
+                        </div>
+                      );
+                    }
+                    const columns = Object.keys(rows[0]);
+                    return (
+                      <div className="rounded-xl border border-emerald-900/10 dark:border-white/10 overflow-x-auto bg-white dark:bg-slate-950/70">
+                        <table className="w-full text-left border-collapse text-[11px] font-mono">
+                          <thead>
+                            <tr className="bg-[#F4F7F0] dark:bg-slate-900 border-b border-emerald-900/10 dark:border-white/10">
+                              {columns.map((col) => (
+                                <th
+                                  key={col}
+                                  className="px-2.5 py-2 font-bold text-emerald-800 dark:text-emerald-300 whitespace-nowrap uppercase"
+                                >
+                                  {col}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-emerald-900/5 dark:divide-white/5">
+                            {rows.map((row, idx) => (
+                              <tr
+                                key={idx}
+                                className="hover:bg-emerald-50/50 dark:hover:bg-white/5 transition-colors"
+                              >
+                                {columns.map((col) => (
+                                  <td
+                                    key={col}
+                                    className="px-2.5 py-2 text-[#0F2419] dark:text-slate-200 whitespace-nowrap max-w-[200px] truncate"
+                                    title={String(row[col] ?? '')}
+                                  >
+                                    {String(row[col] ?? '—')}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    );
+                  })()}
+                </div>
+              </div>
+            )}
+
+            {/* Chat Column */}
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
           {/* Chat Message Stream */}
           <div data-lenis-prevent className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 relative">
             {loadingHistory ? (
@@ -309,7 +560,7 @@ export const DoctorChatbotDemo: React.FC = () => {
                         }`}
                       >
                         <div className="flex items-center gap-1.5 text-[10px] font-mono opacity-75 mb-1">
-                          <span>{isAssistant ? 'Dr. AI Assistant' : user?.email?.split('@')[0] || 'You'}</span>
+                          <span>{isAssistant ? config.assistantLabel : user?.email?.split('@')[0] || 'You'}</span>
                         </div>
                         <div>{msg.content}</div>
                       </div>
@@ -323,7 +574,7 @@ export const DoctorChatbotDemo: React.FC = () => {
                       <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-bounce" />
                       <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-bounce" style={{ animationDelay: '0.15s' }} />
                       <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-bounce" style={{ animationDelay: '0.3s' }} />
-                      <span className="ml-1">Doctor AI চিন্তা করছে...</span>
+                      <span className="ml-1">{config.thinkingText}</span>
                     </div>
                   </div>
                 )}
@@ -339,10 +590,10 @@ export const DoctorChatbotDemo: React.FC = () => {
                   {getIcon('Lock', { size: 22 })}
                 </div>
                 <h4 className="font-display font-bold text-lg sm:text-xl text-[#0F2419] dark:text-white mb-2">
-                  লাইভ ডেমো টেস্ট করতে লগইন করুন (ফ্রি ৫টি মেসেজ)
+                  {config.loginTitle}
                 </h4>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto mb-5">
-                  Sign in instantly with Gmail or create a simple free account to unlock 5 live trial messages with the n8n Bengali Doctor AI Agent.
+                  {config.loginDesc}
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -370,10 +621,10 @@ export const DoctorChatbotDemo: React.FC = () => {
             {user && isLimitReached && (
               <div className="mt-4 p-6 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/70 dark:from-emerald-950/70 dark:to-slate-900/90 border border-emerald-600/30 dark:border-emerald-500/40 text-center">
                 <h4 className="font-display font-bold text-base sm:text-lg text-[#0F2419] dark:text-white mb-1">
-                  আপনার ৫টি ফ্রি ট্রায়াল মেসেজ সম্পন্ন হয়েছে!
+                  {config.limitTitle}
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-300 max-w-lg mx-auto mb-4">
-                  You have tested all 5 trial messages. Want a custom Bengali/English AI Healthcare or Customer Support chatbot built for your own business?
+                  {config.limitDesc(maxMessages)}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <a
@@ -412,7 +663,7 @@ export const DoctorChatbotDemo: React.FC = () => {
                 <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase shrink-0">
                   Quick Try:
                 </span>
-                {QUICK_PROMPTS.map((q) => (
+                {config.quickPrompts.map((q) => (
                   <button
                     key={q}
                     type="button"
@@ -436,8 +687,8 @@ export const DoctorChatbotDemo: React.FC = () => {
                   !user
                     ? 'Please sign in first to test the chatbot...'
                     : isLimitReached
-                    ? '5/5 demo messages used — Contact Pankaj to unlock unlimited!'
-                    : 'আপনার স্বাস্থ্য সমস্যা লিখুন (যেমন: পেটে ব্যথা, জ্বর)...'
+                    ? `${maxMessages}/${maxMessages} demo messages used — Contact Pankaj to unlock unlimited!`
+                    : config.inputPlaceholder
                 }
                 className="flex-1 px-4 py-3 rounded-2xl bg-white dark:bg-slate-950/80 border border-emerald-900/15 dark:border-white/10 text-[#0F2419] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:border-emerald-600 dark:focus:border-emerald-400 disabled:opacity-50"
               />
@@ -450,6 +701,8 @@ export const DoctorChatbotDemo: React.FC = () => {
                 {getIcon('Send', { size: 16 })}
               </button>
             </form>
+          </div>
+            </div>
           </div>
         </motion.div>
       </div>

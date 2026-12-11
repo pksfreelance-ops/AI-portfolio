@@ -169,7 +169,11 @@ const ProjectCard: React.FC<{
               className="w-full mb-4 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white font-mono text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-emerald-700/20 hover:opacity-95 transition-opacity cursor-pointer"
             >
               {getIcon('Bot', { size: 15 })}
-              <span>Test Live Chatbot (5 Free SMS)</span>
+              <span>
+                {project.id === 'facebook-sales-agent'
+                  ? 'Test Sales Bot (20 Free SMS)'
+                  : 'Test Live Chatbot (5 Free SMS)'}
+              </span>
               {getIcon('ArrowRight', { size: 14 })}
             </button>
           )}
@@ -270,7 +274,7 @@ export const Projects: React.FC = () => {
   };
 
   const featuredProjects = projects.filter((p) => p.featured);
-  const liveDemoProject = projects.find((p) => p.demoAvailable);
+  const liveDemoProjects = projects.filter((p) => p.demoAvailable);
 
   return (
     <section id="projects" className="py-24 px-4 sm:px-6 lg:px-12 relative max-w-7xl mx-auto">
@@ -300,33 +304,33 @@ export const Projects: React.FC = () => {
       </div>
 
       {/* Live Demo Trial Highlight Banner */}
-      {liveDemoProject && (
-        <div className="mb-14 p-5 sm:p-6 rounded-3xl border border-emerald-600/25 dark:border-emerald-500/30 bg-gradient-to-r from-emerald-50 via-white to-teal-50/80 dark:from-emerald-950/35 dark:via-slate-950/80 dark:to-emerald-950/25 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      {liveDemoProjects.length > 0 && (
+        <div className="mb-14 p-5 sm:p-6 rounded-3xl border border-emerald-600/25 dark:border-emerald-500/30 bg-gradient-to-r from-emerald-50 via-white to-teal-50/80 dark:from-emerald-950/35 dark:via-slate-950/80 dark:to-emerald-950/25 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-emerald-600/10 dark:bg-emerald-500/15 border border-emerald-600/25 dark:border-emerald-400/35 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
-              {getIcon('Stethoscope', { size: 22 })}
+              {getIcon('Bot', { size: 22 })}
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
-                  LIVE INTERACTIVE SANDBOX
+                  LIVE INTERACTIVE SANDBOXES
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-600/10 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border border-emerald-600/25 dark:border-emerald-400/30">
-                  5 Free SMS Trial
+                  Doctor AI (5 SMS) &amp; Sales Bot (20 SMS)
                 </span>
               </div>
               <h3 className="font-display font-bold text-lg text-[#0F2419] dark:text-white mt-0.5">
-                {liveDemoProject.title}
+                Test Live n8n AI Agents with Real Google Sheets
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                 {user
-                  ? 'আপনার একাউন্ট লগইন করা আছে — এখনই সরাসরি বাংলা বা ইংরেজিতে ডক্টর এআই টেস্ট করুন।'
-                  : 'Gmail OAuth বা সিম্পল একাউন্ট দিয়ে লগইন করে ৫টি ফ্রি মেসেজ টেস্ট করুন।'}
+                  ? 'আপনার একাউন্ট লগইন করা আছে — এখনই Doctor AI বা Sales Bot + Live Spreadsheet ডেমো টেস্ট করুন।'
+                  : 'Gmail OAuth বা সিম্পল একাউন্ট দিয়ে লগইন করে Doctor AI (5 SMS) এবং Sales Bot (20 SMS) টেস্ট করুন।'}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+          <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
             {!user && (
               <button
                 type="button"
@@ -336,14 +340,21 @@ export const Projects: React.FC = () => {
                 Login / Sign Up
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => openDemoModal(liveDemoProject)}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white font-mono text-xs font-bold shadow-lg shadow-emerald-700/20 flex items-center gap-2 hover:opacity-95 transition-opacity cursor-pointer"
-            >
-              {getIcon('Bot', { size: 15 })}
-              <span>Launch Live Demo</span>
-            </button>
+            {liveDemoProjects.map((demoProj) => (
+              <button
+                key={demoProj.id}
+                type="button"
+                onClick={() => openDemoModal(demoProj)}
+                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white font-mono text-xs font-bold shadow-lg shadow-emerald-700/20 flex items-center gap-2 hover:opacity-95 transition-opacity cursor-pointer"
+              >
+                {getIcon(demoProj.id === 'facebook-sales-agent' ? 'MessageCircle' : 'Stethoscope', { size: 15 })}
+                <span>
+                  {demoProj.id === 'facebook-sales-agent'
+                    ? 'Test Sales Bot (20 SMS)'
+                    : 'Test Doctor AI (5 SMS)'}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       )}
@@ -616,7 +627,11 @@ export const Projects: React.FC = () => {
                     className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 font-bold text-sm text-white shadow-lg shadow-emerald-700/20 flex items-center gap-2 hover:opacity-95 transition-opacity cursor-pointer"
                   >
                     {getIcon('Bot', { size: 16 })}
-                    <span>Launch Live AI Demo (5 Free SMS)</span>
+                    <span>
+                      {activeModalProject.id === 'facebook-sales-agent'
+                        ? 'Launch Live Sales Demo (20 Free SMS)'
+                        : 'Launch Live AI Demo (5 Free SMS)'}
+                    </span>
                   </button>
                 )}
 

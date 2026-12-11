@@ -38,27 +38,37 @@ export const projects: ProjectItem[] = [
   {
     id: "facebook-sales-agent",
     title: "Meta Facebook Messenger AI Sales Automation",
-    subtitle: "Complete Page Messenger Webhook & Gemini Sales Agent",
+    subtitle: "Complete Page Messenger Webhook & Gemini 3 Flash Sales Agent",
     category: "Messaging & Social",
     complexity: "Advanced",
-    shortDescription: "Official Meta Graph API webhook integration connecting Facebook Page Messenger to a Google Gemini 1.5 Flash sales agent with human-like delays.",
-    fullDescription: "A production-ready Meta Developer integration handling GET verification (hub.mode == subscribe & hub.verify_token) and POST message payloads. Incoming buyer inquiries are parsed, sent to a Gemini sales agent, processed through a natural 10-second human typing simulation delay, and dispatched back to Messenger via Meta Graph API.",
+    shortDescription: "Official Meta Graph API & live Web Demo integration connecting a Google Gemini 3 Flash sales agent to 3 live Google Sheets (saari database, Order status, customer database) with 20 free trial SMS.",
+    fullDescription: "A production-ready Meta Developer & Web Sandbox integration handling GET verification, POST Messenger payloads, and a live web demo webhook (/webhook/sales-agent-web-demo). Powered by Google Gemini 3 Flash, the sales agent queries a fixed 3-tab business Google Spreadsheet (saari database, Order status, customer database) for real-time product pricing, order tracking, and customer lookup, while simulating a natural 10-second human typing delay on Messenger.",
     image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
     featured: true,
+    demoAvailable: true,
+    demoBadge: "Live Demo • 20 Free SMS",
     metrics: [
-      { label: "Platform", value: "Meta Graph API" },
-      { label: "Uptime", value: "99.9%" },
+      { label: "Platform", value: "Meta + Web Demo" },
+      { label: "Live Sheets", value: "3 Business Tabs" },
       { label: "Human Delay", value: "10s Realistic Wait" },
-      { label: "Model", value: "Gemini 1.5 Flash" }
+      { label: "Model", value: "Gemini 3 Flash" }
     ],
-    tools: ["Meta Webhook", "Google Gemini 1.5", "Meta Graph API", "n8n Wait Node", "Crypto Token Auth"],
+    tools: [
+      "Google Gemini 3 Flash",
+      "POST /webhook/sales-agent-web-demo",
+      "saari database",
+      "Order status",
+      "customer database",
+      "Meta Graph API",
+      "n8n Wait Node"
+    ],
     highlights: [
-      "Official webhook verification handshake and token security",
-      "Accurate lead qualification and automated product recommendations",
-      "Simulated human typing delay to ensure natural interaction",
-      "Instant notification to page administrators for high-intent deals"
+      "Live 20-SMS interactive web sandbox with in-app 3-tab Business Spreadsheet Viewer",
+      "Real-time lookups across saari database, Order status, and customer database Google Sheets",
+      "Official Meta webhook verification handshake, token security, and 10s human typing delay",
+      "Instant high-intent lead qualification & order-status support in Bengali, Banglish, and English"
     ],
-    workflowDetails: "Facebook Webhook (GET verify / POST message) -> Switch Event Type -> Extract PSID & Text -> Gemini Sales Agent -> 10s Delay Node -> Meta Graph API POST reply."
+    workflowDetails: "Facebook Webhook / Web Demo (/webhook/sales-agent-web-demo) -> Unified Customer Context -> Gemini 3 Flash Sales Agent (saari database, Order status, customer database) -> Route Web Demo vs Meta (10s Delay -> Meta Graph API)."
   },
   {
     id: "whatsapp-business-engine",

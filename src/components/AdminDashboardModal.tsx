@@ -78,7 +78,11 @@ export const AdminDashboardModal: React.FC = () => {
 
   if (!isAdmin || !isAdminModalOpen) return null;
 
-  const handleResetQuota = async (targetUserId: string) => {
+  const handleResetQuota = async (
+    targetUserId: string,
+    projectId: 'doctor-ai-chatbot' | 'facebook-sales-agent' = 'doctor-ai-chatbot',
+    maxMessages = 5
+  ) => {
     if (!session?.access_token) return;
     setActionBusyId(targetUserId);
     try {
@@ -91,8 +95,8 @@ export const AdminDashboardModal: React.FC = () => {
         body: JSON.stringify({
           action: 'reset_quota',
           targetUserId,
-          projectId: 'doctor-ai-chatbot',
-          maxMessages: 5,
+          projectId,
+          maxMessages,
         }),
       });
       if (res.ok) {
@@ -183,7 +187,7 @@ export const AdminDashboardModal: React.FC = () => {
                   Admin Command Center
                 </h3>
                 <p className="text-xs font-mono text-slate-600 dark:text-slate-400">
-                  Manage Demo Users, 5-SMS Trial Quotas &amp; Contact Inquiries
+                  Manage Demo Users, Trial SMS Quotas &amp; Contact Inquiries
                 </p>
               </div>
             </div>
@@ -260,8 +264,12 @@ export const AdminDashboardModal: React.FC = () => {
                 ) : (
                   users.map((u) => {
                     const docUsage = u.usages?.find((x) => x.project_id === 'doctor-ai-chatbot');
-                    const used = docUsage?.messages_used ?? 0;
-                    const max = docUsage?.max_messages ?? 5;
+                    const docUsed = docUsage?.messages_used ?? 0;
+                    const docMax = docUsage?.max_messages ?? 5;
+
+                    const salesUsage = u.usages?.find((x) => x.project_id === 'facebook-sales-agent');
+                    const salesUsed = salesUsage?.messages_used ?? 0;
+                    const salesMax = salesUsage?.max_messages ?? 20;
 
                     return (
                       <div
@@ -291,20 +299,31 @@ export const AdminDashboardModal: React.FC = () => {
                           <p className="text-xs font-mono text-slate-600 dark:text-slate-400 mt-0.5">{u.email}</p>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="px-3 py-1 rounded-lg bg-white dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono text-[#0F2419] dark:text-slate-200">
-                            Doctor AI: {u.role === 'admin' ? `${used} (∞)` : `${used} / ${max} SMS`}
+                            Doctor AI: {u.role === 'admin' ? `${docUsed} (∞)` : `${docUsed} / ${docMax} SMS`}
+                          </span>
+                          <span className="px-3 py-1 rounded-lg bg-white dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono text-[#0F2419] dark:text-slate-200">
+                            Sales Bot: {u.role === 'admin' ? `${salesUsed} (∞)` : `${salesUsed} / ${salesMax} SMS`}
                           </span>
 
                           {u.role !== 'admin' && (
                             <>
                               <button
                                 type="button"
-                                onClick={() => handleResetQuota(u.id)}
+                                onClick={() => handleResetQuota(u.id, 'doctor-ai-chatbot', 5)}
                                 disabled={actionBusyId === u.id}
                                 className="px-3 py-1.5 rounded-lg bg-emerald-600/10 hover:bg-emerald-600/20 border border-emerald-600/30 text-xs font-mono text-emerald-800 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:border-emerald-400/30 dark:text-emerald-300 cursor-pointer disabled:opacity-50"
                               >
-                                Reset 5 SMS
+                                Reset Doctor (5)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleResetQuota(u.id, 'facebook-sales-agent', 20)}
+                                disabled={actionBusyId === u.id}
+                                className="px-3 py-1.5 rounded-lg bg-emerald-600/10 hover:bg-emerald-600/20 border border-emerald-600/30 text-xs font-mono text-emerald-800 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:border-emerald-400/30 dark:text-emerald-300 cursor-pointer disabled:opacity-50"
+                              >
+                                Reset Sales (20)
                               </button>
                               <button
                                 type="button"
