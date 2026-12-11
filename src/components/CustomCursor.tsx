@@ -50,7 +50,7 @@ export const CustomCursor: React.FC = () => {
     <div className="hidden lg:block pointer-events-none fixed inset-0 z-[9998] overflow-hidden">
       {/* Central pinpoint dot */}
       <motion.div
-        className="fixed top-0 left-0 w-2 h-2 rounded-full bg-cyan-400 pointer-events-none z-[9999]"
+        className="fixed top-0 left-0 w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 pointer-events-none z-[9999]"
         animate={{
           x: mousePosition.x - 4,
           y: mousePosition.y - 4,
@@ -74,16 +74,16 @@ export const CustomCursor: React.FC = () => {
           height: cursorType === 'view' ? 72 : cursorType === 'pointer' ? 48 : 32,
           backgroundColor:
             cursorType === 'view'
-              ? 'rgba(124, 58, 237, 0.85)'
+              ? 'rgba(5, 150, 105, 0.9)'
               : cursorType === 'pointer'
-              ? 'rgba(34, 211, 238, 0.15)'
-              : 'rgba(255, 255, 255, 0.05)',
+              ? 'rgba(16, 185, 129, 0.16)'
+              : 'rgba(5, 150, 105, 0.05)',
           borderColor:
             cursorType === 'view'
-              ? 'rgba(34, 211, 238, 0.8)'
+              ? 'rgba(16, 185, 129, 0.9)'
               : cursorType === 'pointer'
-              ? 'rgba(34, 211, 238, 0.6)'
-              : 'rgba(255, 255, 255, 0.25)',
+              ? 'rgba(5, 150, 105, 0.65)'
+              : 'rgba(5, 150, 105, 0.35)',
           borderWidth: cursorType === 'view' ? '2px' : '1px',
           backdropFilter: cursorType === 'view' ? 'blur(4px)' : 'none',
         }}

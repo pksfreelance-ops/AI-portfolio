@@ -29,8 +29,8 @@ export const BackgroundMesh: React.FC = () => {
       radius: Math.random() * 1.5 + 0.5,
       vx: (Math.random() - 0.5) * 0.3,
       vy: (Math.random() - 0.5) * 0.3,
-      alpha: Math.random() * 0.5 + 0.1,
-      color: Math.random() > 0.5 ? '#7C3AED' : '#22D3EE'
+      alpha: Math.random() * 0.45 + 0.12,
+      color: Math.random() > 0.5 ? '#059669' : '#0D9488'
     }));
 
     const render = () => {
@@ -76,9 +76,9 @@ export const BackgroundMesh: React.FC = () => {
       <div className="absolute inset-0 bg-grid opacity-70" />
 
       {/* Aurora Ambient Gradient Blobs */}
-      <div className="absolute -top-[20%] -left-[10%] w-[60vw] h-[60vw] rounded-full bg-purple-600/15 blur-[160px] animate-pulse-glow" />
-      <div className="absolute top-[40%] -right-[15%] w-[55vw] h-[55vw] rounded-full bg-cyan-500/10 blur-[180px] animate-pulse-glow" style={{ animationDelay: '2.5s' }} />
-      <div className="absolute -bottom-[20%] left-[20%] w-[50vw] h-[50vw] rounded-full bg-blue-600/10 blur-[150px] animate-pulse-glow" style={{ animationDelay: '4s' }} />
+      <div className="absolute -top-[20%] -left-[10%] w-[60vw] h-[60vw] rounded-full bg-emerald-400/15 dark:bg-emerald-600/15 blur-[160px] animate-pulse-glow" />
+      <div className="absolute top-[40%] -right-[15%] w-[55vw] h-[55vw] rounded-full bg-teal-400/12 dark:bg-teal-500/10 blur-[180px] animate-pulse-glow" style={{ animationDelay: '2.5s' }} />
+      <div className="absolute -bottom-[20%] left-[20%] w-[50vw] h-[50vw] rounded-full bg-green-300/20 dark:bg-emerald-800/15 blur-[150px] animate-pulse-glow" style={{ animationDelay: '4s' }} />
 
       {/* Canvas for fine floating particles */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-60" />

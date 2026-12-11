@@ -48,21 +48,21 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
               ease: [0.76, 0, 0.24, 1] 
             } 
           }}
-          className="fixed inset-0 z-[9999] flex flex-col justify-between p-6 md:p-12 bg-[#050510] text-white overflow-hidden select-none"
+          className="fixed inset-0 z-[9999] flex flex-col justify-between p-6 md:p-12 bg-[#F7F9F4] text-[#0F2419] dark:bg-[#050510] dark:text-white overflow-hidden select-none"
         >
           {/* Ambient Glows */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-purple-600/20 rounded-full blur-[140px] pointer-events-none" />
-          <div className="absolute bottom-10 right-10 w-[350px] h-[350px] bg-cyan-500/15 rounded-full blur-[120px] pointer-events-none" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-emerald-400/20 dark:bg-emerald-600/20 rounded-full blur-[140px] pointer-events-none" />
+          <div className="absolute bottom-10 right-10 w-[350px] h-[350px] bg-teal-400/15 dark:bg-teal-500/15 rounded-full blur-[120px] pointer-events-none" />
 
           {/* Top Bar */}
           <div className="flex items-center justify-between z-10">
             <div className="flex items-center gap-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-              <span className="text-xs tracking-[0.25em] font-mono text-slate-400 uppercase">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping" />
+              <span className="text-xs tracking-[0.25em] font-mono text-[#0F2419]/60 dark:text-slate-400 uppercase">
                 SYSTEM INITIALIZING
               </span>
             </div>
-            <div className="text-xs font-mono text-purple-400 tracking-wider">
+            <div className="text-xs font-mono text-emerald-700 dark:text-emerald-400 tracking-wider">
               DHAKA / BRAHMANBARIA [BST]
             </div>
           </div>
@@ -81,7 +81,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
                       delay: idx * 0.035,
                       ease: [0.215, 0.61, 0.355, 1],
                     }}
-                    className={letter === ' ' ? 'mr-3' : 'inline-block text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-400'}
+                    className={letter === ' ' ? 'mr-3' : 'inline-block text-transparent bg-clip-text bg-gradient-to-r from-[#0F2419] via-[#1B3B2B] to-[#059669] dark:from-white dark:via-slate-200 dark:to-slate-400'}
                   >
                     {letter}
                   </motion.span>
@@ -102,16 +102,16 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
           {/* Bottom Progress Bar & Counter */}
           <div className="w-full max-w-4xl mx-auto z-10">
             <div className="flex items-end justify-between mb-3 font-mono">
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[#0F2419]/60 dark:text-slate-500">
                 LOADING ASSETS &amp; 3D WORKFLOW ENGINE
               </span>
-              <span className="text-3xl md:text-5xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">
+              <span className="text-3xl md:text-5xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600 dark:from-emerald-400 dark:to-teal-300">
                 {Math.round(progress)}%
               </span>
             </div>
-            <div className="w-full h-1 bg-slate-800/80 rounded-full overflow-hidden">
+            <div className="w-full h-1 bg-emerald-950/10 dark:bg-slate-800/80 rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-gradient-to-r from-purple-500 via-blue-500 to-cyan-400"
+                className="h-full bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 dark:from-emerald-500 dark:via-teal-400 dark:to-cyan-400"
                 style={{ width: `${progress}%` }}
                 transition={{ ease: 'linear' }}
               />

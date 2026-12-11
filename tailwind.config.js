@@ -10,27 +10,30 @@ export default {
       colors: {
         background: {
           dark: '#050510',
-          light: '#f8fafc',
+          light: '#F7F9F4',
         },
         primary: {
-          DEFAULT: '#7C3AED',
-          light: '#8B5CF6',
-          dark: '#6D28D9',
+          DEFAULT: '#059669',
+          light: '#10B981',
+          dark: '#047857',
         },
         secondary: {
-          DEFAULT: '#22D3EE',
-          light: '#38BDF8',
-          dark: '#06B6D4',
+          DEFAULT: '#0D9488',
+          light: '#14B8A6',
+          dark: '#0F766E',
         },
         accent: {
+          emerald: '#10B981',
+          forest: '#0F2419',
+          teal: '#0D9488',
+          sage: '#D1FAE5',
           blue: '#3B82F6',
-          purple: '#A855F7',
-          pink: '#EC4899',
+          purple: '#7C3AED',
           cyan: '#06B6D4',
         },
         card: {
           dark: 'rgba(15, 15, 30, 0.65)',
-          light: 'rgba(255, 255, 255, 0.85)',
+          light: 'rgba(250, 251, 247, 0.85)',
         }
       },
       fontFamily: {
@@ -40,13 +43,13 @@ export default {
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'neon-gradient': 'linear-gradient(135deg, #7C3AED 0%, #3B82F6 50%, #22D3EE 100%)',
-        'purple-cyan': 'linear-gradient(135deg, #8B5CF6 0%, #06B6D4 100%)',
+        'neon-gradient': 'linear-gradient(135deg, #047857 0%, #059669 50%, #0D9488 100%)',
+        'purple-cyan': 'linear-gradient(135deg, #059669 0%, #0D9488 100%)',
       },
       boxShadow: {
-        'glow-primary': '0 0 35px -5px rgba(124, 58, 237, 0.5)',
-        'glow-secondary': '0 0 35px -5px rgba(34, 211, 238, 0.5)',
-        'glow-neon': '0 0 40px rgba(124, 58, 237, 0.35), 0 0 20px rgba(34, 211, 238, 0.25)',
+        'glow-primary': '0 0 35px -5px rgba(5, 150, 105, 0.35)',
+        'glow-secondary': '0 0 35px -5px rgba(13, 148, 136, 0.35)',
+        'glow-neon': '0 0 40px rgba(5, 150, 105, 0.25), 0 0 20px rgba(16, 185, 129, 0.2)',
       },
       animation: {
         'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',

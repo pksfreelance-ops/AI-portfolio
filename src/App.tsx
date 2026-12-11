@@ -24,12 +24,20 @@ import { useLenis } from './hooks/useLenis';
 
 export const App: React.FC = () => {
   const [preloaderComplete, setPreloaderComplete] = useState(false);
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('portfolio-theme');
+      if (saved === 'dark' || saved === 'light') {
+        return saved;
+      }
+    }
+    return 'light';
+  });
 
   // Initialize Lenis smooth scroll
   useLenis();
 
-  // Apply dark/light class to root
+  // Apply dark/light class to root and persist in localStorage
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
@@ -39,6 +47,11 @@ export const App: React.FC = () => {
       root.classList.add('light');
       root.classList.remove('dark');
     }
+    try {
+      localStorage.setItem('portfolio-theme', theme);
+    } catch {
+      // Ignore storage errors
+    }
   }, [theme]);
 
   const toggleTheme = () => {
@@ -47,7 +60,7 @@ export const App: React.FC = () => {
 
   return (
     <AuthProvider>
-      <div className={`relative min-h-screen ${theme === 'dark' ? 'bg-[#050510] text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
+      <div className="relative min-h-screen bg-[#F7F9F4] text-[#0F2419] dark:bg-[#050510] dark:text-slate-100 transition-colors duration-300">
         {/* 1. Cinematic Preloader */}
         <Preloader onComplete={() => setPreloaderComplete(true)} />
 
@@ -64,7 +77,7 @@ export const App: React.FC = () => {
         <Navbar theme={theme} onToggleTheme={toggleTheme} />
 
         {/* Main Content Layout */}
-        <main className="relative z-10">
+        <main className="relative">
           {/* Section 1: Hero */}
           <Hero ready={preloaderComplete} />
 

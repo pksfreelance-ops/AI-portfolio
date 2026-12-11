@@ -84,19 +84,19 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
           isVisible ? 'translate-y-0 opacity-100' : '-translate-y-24 opacity-0'
         }`}
       >
-        <nav className="pointer-events-auto flex items-center justify-between gap-2 sm:gap-5 px-4 sm:px-6 py-2.5 rounded-full glass-panel shadow-2xl border border-white/10 dark:border-white/10 backdrop-blur-xl bg-slate-950/75 dark:bg-slate-950/75 text-slate-200">
+        <nav className="pointer-events-auto flex items-center justify-between gap-2 sm:gap-5 px-4 sm:px-6 py-2.5 rounded-full glass-panel shadow-lg shadow-emerald-950/5 dark:shadow-2xl border border-emerald-900/10 dark:border-white/10 backdrop-blur-xl bg-[#FAFBF7]/85 dark:bg-slate-950/80 text-[#0F2419] dark:text-slate-200">
           {/* Logo / Monogram */}
           <a
             href="#"
             className="flex items-center gap-2.5 font-display font-extrabold text-base tracking-tight group"
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-cyan-400 p-[1.5px] transition-transform duration-300 group-hover:scale-110">
-              <div className="w-full h-full rounded-full bg-slate-950 flex items-center justify-center text-xs font-mono font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-300">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 p-[1.5px] transition-transform duration-300 group-hover:scale-110">
+              <div className="w-full h-full rounded-full bg-[#FAFBF7] dark:bg-slate-950 flex items-center justify-center text-xs font-mono font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-700 to-teal-600 dark:from-emerald-400 dark:to-teal-300">
                 PK
               </div>
             </div>
-            <span className="hidden sm:inline font-bold tracking-tight text-white group-hover:text-cyan-300 transition-colors">
-              Pankaj<span className="text-purple-400">.</span>ai
+            <span className="hidden sm:inline font-bold tracking-tight text-[#0F2419] dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">
+              Pankaj<span className="text-emerald-600 dark:text-emerald-400">.</span>ai
             </span>
           </a>
 
@@ -109,13 +109,15 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
                   key={link.name}
                   href={link.href}
                   className={`relative px-2.5 py-1.5 rounded-full transition-colors ${
-                    isActive ? 'text-white font-semibold' : 'text-slate-400 hover:text-slate-200'
+                    isActive
+                      ? 'text-[#0F2419] dark:text-white font-semibold'
+                      : 'text-[#0F2419]/65 dark:text-slate-400 hover:text-[#0F2419] dark:hover:text-slate-200'
                   }`}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="activePill"
-                      className="absolute inset-0 rounded-full bg-white/10 border border-purple-500/30"
+                      className="absolute inset-0 rounded-full bg-emerald-500/10 dark:bg-white/10 border border-emerald-600/25 dark:border-emerald-500/30"
                       transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                     />
                   )}
@@ -131,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
             <button
               onClick={onToggleTheme}
               aria-label="Toggle Theme"
-              className="p-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-2 rounded-full text-[#0F2419]/75 dark:text-slate-300 hover:text-[#0F2419] dark:hover:text-white hover:bg-emerald-950/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               {theme === 'dark' ? getIcon('Sun', { size: 16 }) : getIcon('Moon', { size: 16 })}
             </button>
@@ -141,7 +143,7 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
               <div className="relative" ref={accountDropdownRef}>
                 <button
                   onClick={() => setAccountMenuOpen((prev) => !prev)}
-                  className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-cyan-400/30 transition-colors cursor-pointer"
+                  className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-emerald-950/5 dark:bg-white/5 hover:bg-emerald-950/10 dark:hover:bg-white/10 border border-emerald-600/25 dark:border-emerald-400/30 transition-colors cursor-pointer"
                 >
                   {profile?.avatar_url ? (
                     <img
@@ -150,14 +152,14 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
                       className="w-6 h-6 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-purple-600 to-cyan-500 flex items-center justify-center text-[10px] font-bold text-white uppercase">
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-[10px] font-bold text-white uppercase">
                       {displayName.slice(0, 2)}
                     </div>
                   )}
-                  <span className="hidden md:inline text-xs font-mono font-semibold text-white max-w-[90px] truncate">
+                  <span className="hidden md:inline text-xs font-mono font-semibold text-[#0F2419] dark:text-white max-w-[90px] truncate">
                     {displayName}
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-600/25 dark:border-emerald-400/30">
                     {isAdmin ? 'ADMIN' : remainingLabel}
                   </span>
                 </button>
@@ -168,21 +170,21 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
                       initial={{ opacity: 0, y: 10, scale: 0.96 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.96 }}
-                      className="absolute right-0 mt-3 w-64 rounded-2xl glass-panel-glow bg-slate-950/95 border border-purple-500/35 p-4 shadow-2xl z-50"
+                      className="absolute right-0 mt-3 w-64 rounded-2xl glass-panel-glow bg-[#FAFBF7]/95 dark:bg-slate-950/95 border border-emerald-600/25 dark:border-emerald-500/35 p-4 shadow-2xl z-50"
                     >
-                      <div className="pb-3 mb-3 border-b border-white/10">
+                      <div className="pb-3 mb-3 border-b border-emerald-950/10 dark:border-white/10">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-display font-bold text-sm text-white truncate">
+                          <span className="font-display font-bold text-sm text-[#0F2419] dark:text-white truncate">
                             {displayName}
                           </span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30 uppercase">
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-600/25 dark:border-emerald-400/30 uppercase">
                             {isAdmin ? 'Admin' : 'Tester'}
                           </span>
                         </div>
-                        <p className="text-[11px] font-mono text-slate-400 truncate mt-0.5">
+                        <p className="text-[11px] font-mono text-[#0F2419]/60 dark:text-slate-400 truncate mt-0.5">
                           {user.email}
                         </p>
-                        <p className="text-[11px] font-mono text-cyan-300 mt-2">
+                        <p className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 mt-2">
                           {isAdmin
                             ? 'Demo Quota: Unlimited (Admin)'
                             : `Remaining Demo: ${usage?.remaining ?? 5} / ${usage?.maxMessages ?? 5} SMS`}
@@ -196,7 +198,7 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
                               setAccountMenuOpen(false);
                               openAdminModal();
                             }}
-                            className="w-full px-3 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-xs font-mono font-bold text-purple-200 flex items-center gap-2 cursor-pointer"
+                            className="w-full px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-600/25 dark:border-emerald-400/30 text-xs font-mono font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-2 cursor-pointer"
                           >
                             {getIcon('ShieldCheck', { size: 14 })}
                             <span>Admin Dashboard</span>
@@ -205,7 +207,7 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
                         <a
                           href="#projects"
                           onClick={() => setAccountMenuOpen(false)}
-                          className="w-full px-3 py-2 rounded-xl hover:bg-white/5 text-xs font-mono text-slate-300 hover:text-white flex items-center gap-2"
+                          className="w-full px-3 py-2 rounded-xl hover:bg-emerald-950/5 dark:hover:bg-white/5 text-xs font-mono text-[#0F2419]/80 dark:text-slate-300 hover:text-[#0F2419] dark:hover:text-white flex items-center gap-2"
                         >
                           {getIcon('Bot', { size: 14 })}
                           <span>Test AI Demos</span>
@@ -215,7 +217,7 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
                             setAccountMenuOpen(false);
                             signOut();
                           }}
-                          className="w-full px-3 py-2 rounded-xl hover:bg-rose-500/15 text-xs font-mono text-rose-300 flex items-center gap-2 cursor-pointer"
+                          className="w-full px-3 py-2 rounded-xl hover:bg-rose-500/15 text-xs font-mono text-rose-600 dark:text-rose-300 flex items-center gap-2 cursor-pointer"
                         >
                           {getIcon('LogOut', { size: 14 })}
                           <span>Sign Out</span>
@@ -228,7 +230,7 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
             ) : (
               <button
                 onClick={() => openAuthModal('login')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold text-cyan-300 hover:text-white bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/30 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300 hover:text-emerald-900 dark:hover:text-white bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-600/25 dark:border-emerald-400/30 transition-all cursor-pointer"
               >
                 {getIcon('LogIn', { size: 13 })}
                 <span>Demo Login</span>
@@ -241,10 +243,10 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
               href="#contact"
               className="relative group hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold text-white overflow-hidden"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 rounded-full transition-transform duration-300 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-cyan-400 blur-md opacity-50 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute inset-0 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 rounded-full transition-transform duration-300 group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-teal-400 blur-md opacity-40 group-hover:opacity-90 transition-opacity" />
               <span className="relative z-10 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-200 animate-pulse" />
                 Hire Me
               </span>
             </a>
@@ -252,7 +254,7 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
             {/* Mobile Hamburger Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="lg:hidden p-2 rounded-full text-[#0F2419]/80 dark:text-slate-300 hover:text-[#0F2419] dark:hover:text-white hover:bg-emerald-950/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
               aria-label="Open Navigation Menu"
             >
               {mobileMenuOpen ? getIcon('X', { size: 20 }) : getIcon('Menu', { size: 20 })}
@@ -269,10 +271,10 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
             animate={{ opacity: 1, backdropFilter: 'blur(24px)' }}
             exit={{ opacity: 0, backdropFilter: 'blur(0px)' }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 bg-slate-950/95 flex flex-col justify-between p-8 lg:hidden pt-24 overflow-y-auto"
+            className="fixed inset-0 z-40 bg-[#F7F9F4]/95 dark:bg-slate-950/95 flex flex-col justify-between p-8 lg:hidden pt-24 overflow-y-auto"
           >
             <div className="flex flex-col gap-4 max-w-md mx-auto w-full">
-              <span className="text-xs font-mono tracking-widest text-slate-500 uppercase">
+              <span className="text-xs font-mono tracking-widest text-[#0F2419]/50 dark:text-slate-500 uppercase">
                 NAVIGATION
               </span>
               <div className="flex flex-col gap-2">
@@ -284,22 +286,22 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: index * 0.05, duration: 0.3 }}
-                    className="flex items-baseline justify-between py-2 border-b border-white/5 text-2xl font-display font-bold text-slate-300 hover:text-cyan-300 transition-colors"
+                    className="flex items-baseline justify-between py-2 border-b border-emerald-950/10 dark:border-white/5 text-2xl font-display font-bold text-[#0F2419] dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
                   >
                     <span>{link.name}</span>
-                    <span className="font-mono text-xs text-purple-400">{link.number}</span>
+                    <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400">{link.number}</span>
                   </motion.a>
                 ))}
               </div>
             </div>
 
             {/* Mobile Bottom Auth & Contact Info */}
-            <div className="max-w-md mx-auto w-full pt-8 border-t border-white/10 mt-6 flex flex-col gap-3">
+            <div className="max-w-md mx-auto w-full pt-8 border-t border-emerald-950/10 dark:border-white/10 mt-6 flex flex-col gap-3">
               {user ? (
-                <div className="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between">
+                <div className="p-3 rounded-2xl bg-emerald-950/5 dark:bg-white/5 border border-emerald-950/10 dark:border-white/10 flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-bold text-white">{displayName}</p>
-                    <p className="text-[11px] font-mono text-cyan-300">
+                    <p className="text-xs font-bold text-[#0F2419] dark:text-white">{displayName}</p>
+                    <p className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300">
                       {isAdmin ? 'Admin • Unlimited' : `Demo Left: ${remainingLabel} SMS`}
                     </p>
                   </div>
@@ -310,7 +312,7 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
                           setMobileMenuOpen(false);
                           openAdminModal();
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-purple-600/30 text-xs font-mono text-purple-200"
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600/15 dark:bg-emerald-600/30 text-xs font-mono text-emerald-800 dark:text-emerald-200"
                       >
                         Admin
                       </button>
@@ -320,7 +322,7 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
                         setMobileMenuOpen(false);
                         signOut();
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-rose-600/20 text-xs font-mono text-rose-300"
+                      className="px-3 py-1.5 rounded-lg bg-rose-600/15 dark:bg-rose-600/20 text-xs font-mono text-rose-600 dark:text-rose-300"
                     >
                       Logout
                     </button>
@@ -332,19 +334,19 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
                     setMobileMenuOpen(false);
                     openAuthModal('login');
                   }}
-                  className="w-full py-3 rounded-xl glass-panel border border-cyan-400/30 text-center font-mono font-bold text-cyan-300 text-sm"
+                  className="w-full py-3 rounded-xl glass-panel border border-emerald-600/30 dark:border-emerald-400/30 text-center font-mono font-bold text-emerald-700 dark:text-emerald-300 text-sm"
                 >
                   Login with Gmail / Create Demo Account
                 </button>
               )}
 
               <div>
-                <span className="text-xs text-slate-500 uppercase tracking-wider block mb-1">
+                <span className="text-xs text-[#0F2419]/50 dark:text-slate-500 uppercase tracking-wider block mb-1">
                   Direct Inquiries
                 </span>
                 <a
                   href={`mailto:${personalInfo.email}`}
-                  className="text-sm font-mono text-cyan-300 hover:underline block"
+                  className="text-sm font-mono text-emerald-700 dark:text-emerald-300 hover:underline block"
                 >
                   {personalInfo.email}
                 </a>
@@ -352,7 +354,7 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
               <a
                 href="#contact"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 text-center font-bold text-white text-sm shadow-lg shadow-purple-500/30"
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-center font-bold text-white text-sm shadow-lg shadow-emerald-600/25"
               >
                 Hire Me Now
               </a>
