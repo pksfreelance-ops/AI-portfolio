@@ -10,7 +10,7 @@ const PROJECT_CONFIG = {
     defaultLimit: 5,
     getWebhookUrl: () =>
       process.env.N8N_DOCTOR_WEBHOOK_URL ||
-      'https://guss005.app.n8n.cloud/webhook/medical-ai-assistant',
+      'https://guss006.app.n8n.cloud/webhook/medical-ai-assistant',
   },
   'facebook-sales-agent': {
     defaultLimit: 20,
