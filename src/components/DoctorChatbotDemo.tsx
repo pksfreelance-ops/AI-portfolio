@@ -7,12 +7,13 @@ import { getIcon } from '../utils/icons';
 
 type DemoProjectId = 'doctor-ai-chatbot' | 'facebook-sales-agent';
 
-type SheetTabKey = 'products' | 'orders' | 'customers';
+type SheetTabKey = 'products' | 'orders' | 'customers' | 'deliveries';
 
 interface DemoSheetData {
   products: Record<string, unknown>[];
   orders: Record<string, unknown>[];
   customers: Record<string, unknown>[];
+  deliveries: Record<string, unknown>[];
 }
 
 interface DemoUiConfig {
@@ -59,7 +60,7 @@ const DEMO_CONFIGS: Record<DemoProjectId, DemoUiConfig> = {
   'facebook-sales-agent': {
     defaultMax: 20,
     icon: 'MessageCircle',
-    subtitle: 'Trial Sandbox • Fixed Business Store (Saari, Orders & Customers)',
+    subtitle: 'Trial Sandbox • Fixed Business Store (Saari, Orders, Customers & Delivery)',
     assistantLabel: 'Sales AI Assistant',
     thinkingText: 'Sales AI ক্যাটালগ ও অর্ডার চেক করছে...',
     loginTitle: 'লাইভ সেলস ডেমো টেস্ট করতে লগইন করুন (ফ্রি ২০টি মেসেজ)',
@@ -87,6 +88,7 @@ const SHEET_TABS: { key: SheetTabKey; label: string }[] = [
   { key: 'products', label: 'Products / Saari' },
   { key: 'orders', label: 'Orders' },
   { key: 'customers', label: 'Customers' },
+  { key: 'deliveries', label: 'Delivery & Payment' },
 ];
 
 export const DoctorChatbotDemo: React.FC = () => {
@@ -160,6 +162,7 @@ export const DoctorChatbotDemo: React.FC = () => {
         products: Array.isArray(data.products) ? data.products : [],
         orders: Array.isArray(data.orders) ? data.orders : [],
         customers: Array.isArray(data.customers) ? data.customers : [],
+        deliveries: Array.isArray(data.deliveries) ? data.deliveries : [],
       });
     } catch (err: any) {
       console.error('Demo sheet fetch error:', err);
