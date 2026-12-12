@@ -198,22 +198,18 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-3-flash-preview",
-        "options": {
-          "maxOutputTokens": 2048,
-          "temperature": 0.4
-        }
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "options": {}
       },
       "id": "wa-1008-4000-8000-000000000008",
-      "name": "Google Gemini Chat Model",
-      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
-      "typeVersion": 1.2,
+      "name": "OpenRouter Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
       "position": [1344, 624],
       "credentials": {
-        "googlePalmApi": {
-          "id": null,
-          "name": "Gateway credits",
-          "__aiGatewayManaged": true
+        "openRouterApi": {
+          "id": "RqMyfR9OAtiIjbG4",
+          "name": "OpenRouter account"
         }
       }
     },
@@ -495,7 +491,7 @@
         [{ "node": "Record Agent Error", "type": "main", "index": 0 }]
       ]
     },
-    "Google Gemini Chat Model": {
+    "OpenRouter Chat Model": {
       "ai_languageModel": [
         [
           { "node": "Gemini AI Sales Agent", "type": "ai_languageModel", "index": 0 },
