@@ -9,6 +9,7 @@ import {
 import { getIcon } from '../utils/icons';
 import { useAuth } from '../contexts/AuthContext';
 import { trackTelemetry } from '../lib/telemetry';
+import { ScopeFormModal } from './ScopeFormModal';
 
 const DEFAULT_VISIBLE_PROJECTS = 9;
 
@@ -175,6 +176,8 @@ const ProjectCard: React.FC<{
                   ? 'Test Sales Bot (20 Free SMS)'
                   : project.id === 'whatsapp-business-engine'
                   ? 'Test WhatsApp Bot (20 Free SMS)'
+                  : project.id === 'application-confirmation-email'
+                  ? 'Open Live Scope Form'
                   : 'Test Live Chatbot (5 Free SMS)'}
               </span>
               {getIcon('ArrowRight', { size: 14 })}
@@ -232,7 +235,16 @@ export const Projects: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<'All' | ProjectCategory>('All');
   const [showAllProjects, setShowAllProjects] = useState<boolean>(false);
   const [activeModalProject, setActiveModalProject] = useState<ProjectItem | null>(null);
+  const [scopeFormOpen, setScopeFormOpen] = useState<boolean>(false);
   const { user, openAuthModal, openDemoModal } = useAuth();
+
+  const handleOpenDemo = (project: ProjectItem) => {
+    if (project.id === 'application-confirmation-email') {
+      setScopeFormOpen(true);
+    } else {
+      openDemoModal(project);
+    }
+  };
 
   const handleOpenProjectModal = (project: ProjectItem) => {
     setActiveModalProject(project);
@@ -371,7 +383,7 @@ export const Projects: React.FC = () => {
               <button
                 key={demoProj.id}
                 type="button"
-                onClick={() => openDemoModal(demoProj)}
+                onClick={() => handleOpenDemo(demoProj)}
                 className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white font-mono text-xs font-bold shadow-lg shadow-emerald-700/20 flex items-center gap-2 hover:opacity-95 transition-opacity cursor-pointer"
               >
                 {getIcon(
@@ -379,6 +391,8 @@ export const Projects: React.FC = () => {
                     ? 'MessageCircle'
                     : demoProj.id === 'whatsapp-business-engine'
                     ? 'MessageSquare'
+                    : demoProj.id === 'application-confirmation-email'
+                    ? 'Mail'
                     : 'Stethoscope',
                   { size: 15 }
                 )}
@@ -387,6 +401,8 @@ export const Projects: React.FC = () => {
                     ? 'Facebook Sales (20 SMS)'
                     : demoProj.id === 'whatsapp-business-engine'
                     ? 'WhatsApp Sales (20 SMS)'
+                    : demoProj.id === 'application-confirmation-email'
+                    ? 'Open Live Scope Form'
                     : 'Doctor AI (5 SMS)'}
                 </span>
               </button>
@@ -489,7 +505,7 @@ export const Projects: React.FC = () => {
               key={project.id}
               project={project}
               onOpenModal={handleOpenProjectModal}
-              onOpenDemo={openDemoModal}
+              onOpenDemo={handleOpenDemo}
             />
           ))}
         </AnimatePresence>
@@ -658,16 +674,21 @@ export const Projects: React.FC = () => {
                     onClick={() => {
                       const proj = activeModalProject;
                       setActiveModalProject(null);
-                      openDemoModal(proj);
+                      handleOpenDemo(proj);
                     }}
                     className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 font-bold text-sm text-white shadow-lg shadow-emerald-700/20 flex items-center gap-2 hover:opacity-95 transition-opacity cursor-pointer"
                   >
-                    {getIcon('Bot', { size: 16 })}
+                    {getIcon(
+                      activeModalProject.id === 'application-confirmation-email' ? 'Mail' : 'Bot',
+                      { size: 16 }
+                    )}
                     <span>
                       {activeModalProject.id === 'facebook-sales-agent'
                         ? 'Launch Live Sales Demo (20 Free SMS)'
                         : activeModalProject.id === 'whatsapp-business-engine'
                         ? 'Launch Live WhatsApp Demo (20 Free SMS)'
+                        : activeModalProject.id === 'application-confirmation-email'
+                        ? 'Open Live Scope Form'
                         : 'Launch Live AI Demo (5 Free SMS)'}
                     </span>
                   </button>
@@ -704,6 +725,9 @@ export const Projects: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Embedded Scope Form Modal */}
+      <ScopeFormModal isOpen={scopeFormOpen} onClose={() => setScopeFormOpen(false)} />
     </section>
   );
 };

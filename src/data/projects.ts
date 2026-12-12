@@ -108,6 +108,33 @@ export const projects: ProjectItem[] = [
     workflowDetails: "WaSenderAPI Webhook (POST /webhook/whatsapp-wasender-sales) -> Guard fromMe === false -> Extract remoteJid & Text -> Retrieve Product Information (saari database) -> Gemini 3 Flash Agent (30-Turn remoteJid Memory + Order status, customer database, Delivery Status) -> WaSenderAPI Send Reply."
   },
   {
+    id: "application-confirmation-email",
+    title: "Automated Application Confirmation Email Pipeline",
+    subtitle: "Embedded Website Scope Form, Branded HTML Receipt & Resilient Gmail Dispatch",
+    category: "Basic Automation",
+    complexity: "Starter",
+    shortDescription: "Zero-touch onboarding workflow triggered by an embedded website Scope Form (POST /webhook/ai-automation-scope-inquiry) that renders a responsive HTML confirmation email and dispatches via Gmail OAuth2 with 3x automatic retries.",
+    fullDescription: "Built for agencies, academies, and client service portals to eliminate manual acknowledgment emails. When a prospect submits the embedded website Scope Form, /api/scope-inquiry forwards the payload to POST /webhook/ai-automation-scope-inquiry, maps all 7 intake fields into a responsive HTML email template, and delivers it immediately through Gmail OAuth2 configured with 3x automatic retry-on-fail resilience.",
+    image: "https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=1200&q=80",
+    featured: true,
+    demoAvailable: true,
+    demoBadge: "Live Scope Form",
+    metrics: [
+      { label: "Trigger", value: "Website Scope Form" },
+      { label: "Endpoint", value: "/ai-automation-scope-inquiry" },
+      { label: "Delivery Auth", value: "Gmail OAuth2" },
+      { label: "Retry Policy", value: "3x Auto-Retry" }
+    ],
+    tools: ["Website Scope Form", "POST /webhook/ai-automation-scope-inquiry", "HTML Email Template", "Gmail OAuth2", "Retry On Fail (3x)"],
+    highlights: [
+      "Embedded 7-field website Scope Form capturing name, email, company, industry, scope, timeline & phone",
+      "Dynamic HTML email body injecting prospect scope details cleanly by expression",
+      "Secure Gmail OAuth2 delivery with 3x retry-on-fail reliability",
+      "Real-time telemetry logging for every submission & latency measurement"
+    ],
+    workflowDetails: "Website Scope Form -> POST /api/scope-inquiry -> POST /webhook/ai-automation-scope-inquiry -> Render Branded HTML Confirmation Template -> Gmail OAuth2 Send (Retry On Fail: 3x)."
+  },
+  {
     id: "cid-incident-reporting",
     title: "CID Incident Reporting & Dispatch Automation",
     subtitle: "Emergency Crime & Incident Triage Pipeline",
@@ -256,32 +283,6 @@ export const projects: ProjectItem[] = [
       "Customizable brand tone and customer support guidelines"
     ],
     workflowDetails: "Chat Trigger -> Embeddings Lookup -> AI Agent with Primary Gemini Model -> If Error -> Trigger OpenAI Fallback Model -> Output Verified Store Advice."
-  },
-  {
-    id: "application-confirmation-email",
-    title: "Automated Application Confirmation Email Pipeline",
-    subtitle: "Public AI Automation Scope Form & Instant Gmail OAuth2 Dispatch",
-    category: "Basic Automation",
-    complexity: "Starter",
-    shortDescription: "Zero-touch scope intake workflow triggered by a live public n8n Form (AI Automation Scope Form) that formats structured business details into a responsive HTML email and dispatches via Gmail OAuth2 with 3x automatic retries.",
-    fullDescription: "Built for client discovery and automation scoping (workflow dvJX4sJGXuevdR3e). Prospects submit Full Name, Email Address, Company Name, Industry, AI Automation Scope, Target Timeline, and Phone/WhatsApp through the live hosted n8n Form. The pipeline maps every field into a branded HTML inquiry email with Reply-To set to the applicant and delivers it via Gmail OAuth2 configured with 3x automatic retry-on-fail resilience.",
-    image: "https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=1200&q=80",
-    featured: true,
-    liveUrl: "https://guss006.app.n8n.cloud/form/9ec8217d-b938-4e05-95fa-238ac53c3598",
-    metrics: [
-      { label: "Trigger", value: "Live n8n Form" },
-      { label: "Delivery Auth", value: "Gmail OAuth2" },
-      { label: "Retry Policy", value: "3x Auto-Retry" },
-      { label: "Nodes", value: "2 Core Nodes" }
-    ],
-    tools: ["n8n Form Trigger", "HTML Email Template", "Gmail OAuth2", "Retry On Fail (3x)", "n8n Expressions"],
-    highlights: [
-      "Live public AI Automation Scope Form capturing name, email, company, industry, scope, timeline & phone",
-      "Dynamic HTML email body injecting structured inquiry details with automatic Reply-To header",
-      "Secure Gmail OAuth2 delivery to pksfreelance@gmail.com with 3x retry-on-fail reliability",
-      "Published 2-node production workflow (dvJX4sJGXuevdR3e) ready for instant live submissions"
-    ],
-    workflowDetails: "AI Automation Scope Form (n8n Form Trigger) -> Map Name, Email, Company, Industry, Timeline & Scope -> Send Scope Email to PKS (Gmail OAuth2, Retry On Fail: 3x)."
   },
   {
     id: "youtube-to-linkedin-autoposter",
