@@ -322,3 +322,42 @@ GRANT SELECT ON public.demo_usage TO authenticated;
 GRANT SELECT ON public.demo_messages TO authenticated;
 GRANT INSERT ON public.contact_inquiries TO anon, authenticated;
 GRANT SELECT, UPDATE ON public.contact_inquiries TO authenticated;
+
+-- ------------------------------------------------------------------------------
+-- 7. SITE TELEMETRY TABLE (Performance, Latency & User Interaction Analytics)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.site_telemetry (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc', now()),
+    event_type TEXT NOT NULL CHECK (event_type IN ('page_view', 'project_open', 'demo_query', 'contact_submit', 'api_health')),
+    target TEXT,
+    latency_ms INTEGER CHECK (latency_ms IS NULL OR latency_ms >= 0),
+    status_code INTEGER,
+    session_id TEXT,
+    meta JSONB NOT NULL DEFAULT '{}'::jsonb
+);
+
+CREATE INDEX IF NOT EXISTS site_telemetry_created_at_idx
+    ON public.site_telemetry (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS site_telemetry_event_type_created_at_idx
+    ON public.site_telemetry (event_type, created_at DESC);
+
+ALTER TABLE public.site_telemetry ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow public insert to site_telemetry" ON public.site_telemetry;
+CREATE POLICY "Allow public insert to site_telemetry"
+    ON public.site_telemetry
+    FOR INSERT
+    TO anon, authenticated
+    WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Only admins can read site_telemetry" ON public.site_telemetry;
+CREATE POLICY "Only admins can read site_telemetry"
+    ON public.site_telemetry
+    FOR SELECT
+    TO authenticated
+    USING ((SELECT private.is_admin()));
+
+GRANT INSERT ON public.site_telemetry TO anon, authenticated;
+GRANT SELECT ON public.site_telemetry TO authenticated;
