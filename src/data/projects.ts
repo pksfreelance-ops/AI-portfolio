@@ -74,27 +74,38 @@ export const projects: ProjectItem[] = [
   {
     id: "whatsapp-business-engine",
     title: "WhatsApp Business AI Automation (WaSenderAPI)",
-    subtitle: "Conversational E-Commerce & Google Sheets Live Inventory",
+    subtitle: "Conversational E-Commerce & 4-Tab Google Sheets Live Store",
     category: "Messaging & Social",
     complexity: "Advanced",
-    shortDescription: "Full WhatsApp automated assistant connected to WaSenderAPI, managing real-time product catalogs, FAQs, and order booking in 3 Google Sheets.",
-    fullDescription: "Connects WhatsApp via WaSenderAPI Webhooks to an AI Agent powered by Google Gemini. Features a persistent memory key (remoteJid) and links directly to a 'Bazar' Google Spreadsheet containing three active sheets: Product catalog, FAQ knowledge base, and automated Order booking logs.",
+    shortDescription: "Full WhatsApp automated sales assistant connected to WaSenderAPI (POST /webhook/whatsapp-wasender-sales) & Gemini 3 Flash, with remoteJid 30-turn memory and 4 live Google Sheets (saari database, Order status, customer database, Delivery Status).",
+    fullDescription: "Connects WhatsApp via WaSenderAPI Webhooks (POST /webhook/whatsapp-wasender-sales) to a Google Gemini 3 Flash sales agent with 30-turn Window Buffer Memory keyed by remoteJid. Links directly to the live 4-tab Business Google Spreadsheet (saari database, Order status, customer database, Delivery Status) for real-time saree catalog lookup, order booking, customer profiling, and payment/delivery confirmation, plus a 20-SMS live web sandbox.",
     image: "https://images.unsplash.com/photo-1556742049-0a67c5574f73?auto=format&fit=crop&w=1200&q=80",
     featured: true,
+    demoAvailable: true,
+    demoBadge: "Live Demo • 20 Free SMS",
     metrics: [
-      { label: "Sheets Linked", value: "Product, FAQ, Order" },
-      { label: "Order Logging", value: "100% Automated" },
-      { label: "Session Key", value: "remoteJid Persistence" },
-      { label: "Availability", value: "24/7 Auto-Reply" }
+      { label: "Sheets Linked", value: "4 Business Tabs" },
+      { label: "Memory Window", value: "30-Turn remoteJid" },
+      { label: "Channel", value: "WaSenderAPI + Web" },
+      { label: "Model", value: "Gemini 3 Flash" }
     ],
-    tools: ["WaSenderAPI", "WhatsApp Webhook", "Google Sheets API", "Gemini 1.5 Flash", "LangChain Memory"],
+    tools: [
+      "WaSenderAPI",
+      "POST /webhook/whatsapp-wasender-sales",
+      "Google Gemini 3 Flash",
+      "Window Buffer Memory (30)",
+      "saari database",
+      "Order status",
+      "customer database",
+      "Delivery Status"
+    ],
     highlights: [
-      "Instant multi-product lookups from live Google Sheets inventory",
-      "Automated order intake with customer name, phone, item & address",
-      "Zero human intervention needed for standard inquiries & confirmations",
-      "Handles both Bengali and English consumer messaging naturally"
+      "Live 20-SMS interactive web sandbox with 4-tab Business Spreadsheet Viewer",
+      "Instant saree catalog, order status, customer & delivery lookups across 4 Google Sheets",
+      "30-turn persistent conversation memory per WhatsApp customer (remoteJid)",
+      "Automated order intake & Bengali/Banglish/English customer support 24/7"
     ],
-    workflowDetails: "WaSender Webhook -> Extract remoteJid & message -> AI Agent with Google Sheets Tools (Search Product, Read FAQ, Append Order) -> WaSender POST API Send."
+    workflowDetails: "WaSenderAPI Webhook (POST /webhook/whatsapp-wasender-sales) -> Guard fromMe === false -> Extract remoteJid & Text -> Retrieve Product Information (saari database) -> Gemini 3 Flash Agent (30-Turn remoteJid Memory + Order status, customer database, Delivery Status) -> WaSenderAPI Send Reply."
   },
   {
     id: "cid-incident-reporting",

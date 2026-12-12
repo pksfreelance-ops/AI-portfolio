@@ -5,7 +5,7 @@ import { personalInfo } from '../data';
 import { type DemoChatMessage } from '../lib/supabase';
 import { getIcon } from '../utils/icons';
 
-type DemoProjectId = 'doctor-ai-chatbot' | 'facebook-sales-agent';
+type DemoProjectId = 'doctor-ai-chatbot' | 'facebook-sales-agent' | 'whatsapp-business-engine';
 
 type SheetTabKey = 'products' | 'orders' | 'customers' | 'deliveries';
 
@@ -82,6 +82,31 @@ const DEMO_CONFIGS: Record<DemoProjectId, DemoUiConfig> = {
       'Do you have any Jamdani or Silk saree in stock with home delivery?',
     ],
   },
+  'whatsapp-business-engine': {
+    defaultMax: 20,
+    icon: 'MessageSquare',
+    subtitle: 'Trial Sandbox • WhatsApp WaSenderAPI Store (Saari, Orders, Customers & Delivery)',
+    assistantLabel: 'WhatsApp Sales Assistant',
+    thinkingText: 'WhatsApp AI ক্যাটালগ ও অর্ডার চেক করছে...',
+    loginTitle: 'হোয়াটসঅ্যাপ সেলস ডেমো টেস্ট করতে লগইন করুন (ফ্রি ২০টি মেসেজ)',
+    loginDesc:
+      'Sign in instantly with Gmail or create a simple free account to unlock 20 live trial messages with the n8n WhatsApp WaSenderAPI Sales Agent & 4-tab Google Sheet.',
+    limitTitle: 'আপনার ২০টি ফ্রি ট্রায়াল মেসেজ সম্পন্ন হয়েছে!',
+    limitDesc: (max) =>
+      `You have tested all ${max} trial messages. Want a custom WhatsApp WaSenderAPI + Google Sheets AI automation built for your own business?`,
+    inputPlaceholder: 'হোয়াটসঅ্যাপে শাড়ির দাম, অর্ডার স্ট্যাটাস বা ডেলিভারি জিজ্ঞাসা করুন...',
+    greeting: {
+      id: 'initial-greeting-whatsapp',
+      role: 'assistant',
+      content:
+        'হ্যালো! আমি আপনার WhatsApp Business AI সেলস অ্যাসিস্ট্যান্ট (WaSenderAPI + 4-Tab Google Sheet)। শাড়ির দাম, স্টক, অর্ডার ট্র্যাকিং বা ডেলিভারি পেমেন্ট কনফার্মেশন জানতে বাংলা, Banglish বা English-এ মেসেজ করুন!',
+    },
+    quickPrompts: [
+      'হোয়াটসঅ্যাপে অর্ডার করতে চাই — Jamdani Royal Blue শাড়িটা কি স্টকে আছে?',
+      'amar order & bKash delivery status ta check kore din please.',
+      'Which silk or katan sarees are available right now and how do I confirm delivery?',
+    ],
+  },
 };
 
 const SHEET_TABS: { key: SheetTabKey; label: string }[] = [
@@ -106,10 +131,12 @@ export const DoctorChatbotDemo: React.FC = () => {
   } = useAuth();
 
   const projectId: DemoProjectId =
-    activeDemoProject?.id === 'facebook-sales-agent'
-      ? 'facebook-sales-agent'
+    activeDemoProject?.id === 'facebook-sales-agent' ||
+    activeDemoProject?.id === 'whatsapp-business-engine'
+      ? activeDemoProject.id
       : 'doctor-ai-chatbot';
-  const isSalesDemo = projectId === 'facebook-sales-agent';
+  const isSalesDemo =
+    projectId === 'facebook-sales-agent' || projectId === 'whatsapp-business-engine';
   const config = DEMO_CONFIGS[projectId];
 
   const [messages, setMessages] = useState<DemoChatMessage[]>([config.greeting]);

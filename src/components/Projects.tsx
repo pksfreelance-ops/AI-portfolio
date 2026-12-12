@@ -172,6 +172,8 @@ const ProjectCard: React.FC<{
               <span>
                 {project.id === 'facebook-sales-agent'
                   ? 'Test Sales Bot (20 Free SMS)'
+                  : project.id === 'whatsapp-business-engine'
+                  ? 'Test WhatsApp Bot (20 Free SMS)'
                   : 'Test Live Chatbot (5 Free SMS)'}
               </span>
               {getIcon('ArrowRight', { size: 14 })}
@@ -316,7 +318,7 @@ export const Projects: React.FC = () => {
                   LIVE INTERACTIVE SANDBOXES
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-600/10 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border border-emerald-600/25 dark:border-emerald-400/30">
-                  Doctor AI (5 SMS) &amp; Sales Bot (20 SMS)
+                  Doctor AI (5 SMS) • Facebook Sales (20 SMS) • WhatsApp Sales (20 SMS)
                 </span>
               </div>
               <h3 className="font-display font-bold text-lg text-[#0F2419] dark:text-white mt-0.5">
@@ -324,8 +326,8 @@ export const Projects: React.FC = () => {
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                 {user
-                  ? 'আপনার একাউন্ট লগইন করা আছে — এখনই Doctor AI বা Sales Bot + Live Spreadsheet ডেমো টেস্ট করুন।'
-                  : 'Gmail OAuth বা সিম্পল একাউন্ট দিয়ে লগইন করে Doctor AI (5 SMS) এবং Sales Bot (20 SMS) টেস্ট করুন।'}
+                  ? 'আপনার একাউন্ট লগইন করা আছে — এখনই Doctor AI, Facebook Sales বা WhatsApp Sales + Live Spreadsheet ডেমো টেস্ট করুন।'
+                  : 'Gmail OAuth বা সিম্পল একাউন্ট দিয়ে লগইন করে Doctor AI (5 SMS), Facebook Sales (20 SMS) এবং WhatsApp Sales (20 SMS) টেস্ট করুন।'}
               </p>
             </div>
           </div>
@@ -347,11 +349,20 @@ export const Projects: React.FC = () => {
                 onClick={() => openDemoModal(demoProj)}
                 className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white font-mono text-xs font-bold shadow-lg shadow-emerald-700/20 flex items-center gap-2 hover:opacity-95 transition-opacity cursor-pointer"
               >
-                {getIcon(demoProj.id === 'facebook-sales-agent' ? 'MessageCircle' : 'Stethoscope', { size: 15 })}
+                {getIcon(
+                  demoProj.id === 'facebook-sales-agent'
+                    ? 'MessageCircle'
+                    : demoProj.id === 'whatsapp-business-engine'
+                    ? 'MessageSquare'
+                    : 'Stethoscope',
+                  { size: 15 }
+                )}
                 <span>
                   {demoProj.id === 'facebook-sales-agent'
-                    ? 'Test Sales Bot (20 SMS)'
-                    : 'Test Doctor AI (5 SMS)'}
+                    ? 'Facebook Sales (20 SMS)'
+                    : demoProj.id === 'whatsapp-business-engine'
+                    ? 'WhatsApp Sales (20 SMS)'
+                    : 'Doctor AI (5 SMS)'}
                 </span>
               </button>
             ))}
@@ -630,6 +641,8 @@ export const Projects: React.FC = () => {
                     <span>
                       {activeModalProject.id === 'facebook-sales-agent'
                         ? 'Launch Live Sales Demo (20 Free SMS)'
+                        : activeModalProject.id === 'whatsapp-business-engine'
+                        ? 'Launch Live WhatsApp Demo (20 Free SMS)'
                         : 'Launch Live AI Demo (5 Free SMS)'}
                     </span>
                   </button>

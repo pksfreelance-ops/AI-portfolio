@@ -80,7 +80,7 @@ export const AdminDashboardModal: React.FC = () => {
 
   const handleResetQuota = async (
     targetUserId: string,
-    projectId: 'doctor-ai-chatbot' | 'facebook-sales-agent' = 'doctor-ai-chatbot',
+    projectId: 'doctor-ai-chatbot' | 'facebook-sales-agent' | 'whatsapp-business-engine' = 'doctor-ai-chatbot',
     maxMessages = 5
   ) => {
     if (!session?.access_token) return;
@@ -271,6 +271,10 @@ export const AdminDashboardModal: React.FC = () => {
                     const salesUsed = salesUsage?.messages_used ?? 0;
                     const salesMax = salesUsage?.max_messages ?? 20;
 
+                    const whatsappUsage = u.usages?.find((x) => x.project_id === 'whatsapp-business-engine');
+                    const whatsappUsed = whatsappUsage?.messages_used ?? 0;
+                    const whatsappMax = whatsappUsage?.max_messages ?? 20;
+
                     return (
                       <div
                         key={u.id}
@@ -306,6 +310,9 @@ export const AdminDashboardModal: React.FC = () => {
                           <span className="px-3 py-1 rounded-lg bg-white dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono text-[#0F2419] dark:text-slate-200">
                             Sales Bot: {u.role === 'admin' ? `${salesUsed} (∞)` : `${salesUsed} / ${salesMax} SMS`}
                           </span>
+                          <span className="px-3 py-1 rounded-lg bg-white dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-xs font-mono text-[#0F2419] dark:text-slate-200">
+                            WhatsApp (20 SMS): {u.role === 'admin' ? `${whatsappUsed} (∞)` : `${whatsappUsed} / ${whatsappMax} SMS`}
+                          </span>
 
                           {u.role !== 'admin' && (
                             <>
@@ -324,6 +331,14 @@ export const AdminDashboardModal: React.FC = () => {
                                 className="px-3 py-1.5 rounded-lg bg-emerald-600/10 hover:bg-emerald-600/20 border border-emerald-600/30 text-xs font-mono text-emerald-800 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:border-emerald-400/30 dark:text-emerald-300 cursor-pointer disabled:opacity-50"
                               >
                                 Reset Sales (20)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleResetQuota(u.id, 'whatsapp-business-engine', 20)}
+                                disabled={actionBusyId === u.id}
+                                className="px-3 py-1.5 rounded-lg bg-emerald-600/10 hover:bg-emerald-600/20 border border-emerald-600/30 text-xs font-mono text-emerald-800 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:border-emerald-400/30 dark:text-emerald-300 cursor-pointer disabled:opacity-50"
+                              >
+                                Reset WhatsApp (20)
                               </button>
                               <button
                                 type="button"
