@@ -250,7 +250,7 @@ BEGIN
         RETURN;
     END IF;
 
-    v_default_max := CASE WHEN p_project_id = 'facebook-sales-agent' THEN 20 ELSE 5 END;
+    v_default_max := CASE WHEN p_project_id IN ('facebook-sales-agent', 'whatsapp-business-engine') THEN 20 ELSE 5 END;
 
     INSERT INTO public.demo_usage (user_id, project_id, messages_used, max_messages)
     VALUES (p_user_id, p_project_id, 0, v_default_max)
