@@ -140,6 +140,7 @@ export async function POST(request: Request) {
       const defaultMaxByProject: Record<string, number> = {
         'doctor-ai-chatbot': 5,
         'facebook-sales-agent': 20,
+        'whatsapp-business-engine': 20,
       };
       if (!(projectId in defaultMaxByProject)) {
         return Response.json({ error: `Unsupported projectId: "${projectId}".` }, { status: 400 });

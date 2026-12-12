@@ -18,6 +18,12 @@ const PROJECT_CONFIG = {
       process.env.N8N_SALES_WEBHOOK_URL ||
       'https://guss006.app.n8n.cloud/webhook/sales-agent-web-demo',
   },
+  'whatsapp-business-engine': {
+    defaultLimit: 20,
+    getWebhookUrl: () =>
+      process.env.N8N_WHATSAPP_WEBHOOK_URL ||
+      'https://guss006.app.n8n.cloud/webhook/sales-agent-web-demo',
+  },
 } as const;
 
 type SupportedProjectId = keyof typeof PROJECT_CONFIG;

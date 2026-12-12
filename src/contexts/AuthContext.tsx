@@ -47,7 +47,9 @@ const ADMIN_EMAIL = 'pksfreelance@gmail.com';
 const DEFAULT_PROJECT_ID = 'doctor-ai-chatbot';
 
 function getDefaultMaxMessages(projectId: string): number {
-  return projectId === 'facebook-sales-agent' ? 20 : 5;
+  return projectId === 'facebook-sales-agent' || projectId === 'whatsapp-business-engine'
+    ? 20
+    : 5;
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
