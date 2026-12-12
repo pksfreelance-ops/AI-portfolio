@@ -52,7 +52,7 @@
             },
             {
               "id": "wa-not-group",
-              "leftValue": "={{ !String($json.body?.data?.messages?.key?.remoteJid ?? $json.body?.key?.remoteJid ?? $json.body?.from ?? '').endsWith('@g.us') }}",
+              "leftValue": "={{ !String($json.body?.data?.messages?.key?.remoteJid ?? $json.body?.data?.messages?.key?.senderPn ?? $json.body?.key?.remoteJid ?? $json.body?.from ?? '').endsWith('@g.us') }}",
               "operator": {
                 "type": "boolean",
                 "operation": "true",
@@ -62,7 +62,7 @@
             },
             {
               "id": "wa-has-text",
-              "leftValue": "={{ ($json.body?.data?.messages?.message?.conversation ?? $json.body?.data?.messages?.message?.extendedTextMessage?.text ?? $json.body?.message ?? '').trim() }}",
+              "leftValue": "={{ ($json.body?.data?.messages?.messageBody ?? $json.body?.data?.messages?.message?.conversation ?? $json.body?.data?.messages?.message?.extendedTextMessage?.text ?? $json.body?.message ?? '').trim() }}",
               "operator": {
                 "type": "string",
                 "operation": "notEmpty",
@@ -89,13 +89,13 @@
             {
               "id": "wa-remote-jid",
               "name": "remoteJid",
-              "value": "={{ $json.body?.data?.messages?.key?.remoteJid ?? $json.body?.key?.remoteJid ?? $json.body?.from ?? '' }}",
+              "value": "={{ $json.body?.data?.messages?.key?.senderPn ?? $json.body?.data?.messages?.key?.remoteJid ?? $json.body?.key?.senderPn ?? $json.body?.key?.remoteJid ?? $json.body?.from ?? '' }}",
               "type": "string"
             },
             {
               "id": "wa-msg-text",
               "name": "messageText",
-              "value": "={{ ($json.body?.data?.messages?.message?.conversation ?? $json.body?.data?.messages?.message?.extendedTextMessage?.text ?? $json.body?.message ?? '').trim() }}",
+              "value": "={{ ($json.body?.data?.messages?.messageBody ?? $json.body?.data?.messages?.message?.conversation ?? $json.body?.data?.messages?.message?.extendedTextMessage?.text ?? $json.body?.message ?? '').trim() }}",
               "type": "string"
             },
             {
@@ -107,7 +107,7 @@
             {
               "id": "wa-session-id",
               "name": "sessionId",
-              "value": "={{ 'wa:' + ($json.body?.data?.messages?.key?.remoteJid ?? $json.body?.key?.remoteJid ?? $json.body?.from ?? 'unknown') }}",
+              "value": "={{ 'wa:' + ($json.body?.data?.messages?.key?.senderPn ?? $json.body?.data?.messages?.key?.remoteJid ?? $json.body?.key?.senderPn ?? $json.body?.key?.remoteJid ?? $json.body?.from ?? 'unknown') }}",
               "type": "string"
             }
           ]
