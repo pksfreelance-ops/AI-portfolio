@@ -333,6 +333,24 @@ export async function POST(request: Request) {
     // Call n8n Webhook URL (stored securely on server)
     const webhookUrl = projectConfig.getWebhookUrl();
     let assistantReply = '';
+    const n8nStart = Date.now();
+    const logQueryTelemetry = async (
+      statusCode: number,
+      meta: Record<string, unknown>
+    ) => {
+      try {
+        await supabaseAdmin.from('site_telemetry').insert({
+          event_type: 'demo_query',
+          target: projectId,
+          latency_ms: Math.max(0, Date.now() - n8nStart),
+          status_code: statusCode,
+          session_id: `${projectId}:${user.id}`,
+          meta,
+        });
+      } catch (telemetryErr) {
+        console.error('Failed to log demo_query telemetry:', telemetryErr);
+      }
+    };
 
     try {
       const n8nResponse = await fetch(webhookUrl, {
@@ -366,6 +384,7 @@ export async function POST(request: Request) {
           p_user_id: user.id,
           p_project_id: projectId,
         });
+        await logQueryTelemetry(n8nResponse.status, { ok: false, code: 'UPSTREAM_ERROR' });
 
         const isTestWebhookInactive =
           n8nResponse.status === 404 && webhookUrl.includes('/webhook-test/');
@@ -388,6 +407,7 @@ export async function POST(request: Request) {
           p_user_id: user.id,
           p_project_id: projectId,
         });
+        await logQueryTelemetry(502, { ok: false, code: 'EMPTY_UPSTREAM_REPLY' });
         return Response.json(
           {
             error:
@@ -397,12 +417,15 @@ export async function POST(request: Request) {
           { status: 502 }
         );
       }
+
+      await logQueryTelemetry(n8nResponse.status, { ok: true });
     } catch (fetchErr) {
       console.error('n8n webhook request failed:', fetchErr);
       await supabaseAdmin.rpc('refund_demo_credit', {
         p_user_id: user.id,
         p_project_id: projectId,
       });
+      await logQueryTelemetry(502, { ok: false, code: 'UPSTREAM_UNREACHABLE' });
       return Response.json(
         {
           error:

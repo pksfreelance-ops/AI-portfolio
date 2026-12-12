@@ -93,6 +93,24 @@ export async function GET(request: Request) {
 
     const sheetWebhookUrl =
       process.env.N8N_SALES_SHEET_WEBHOOK_URL || DEFAULT_N8N_SALES_SHEET_WEBHOOK_URL;
+    const sheetStart = Date.now();
+    const logSheetTelemetry = async (
+      statusCode: number,
+      meta: Record<string, unknown>
+    ) => {
+      try {
+        await supabaseAdmin.from('site_telemetry').insert({
+          event_type: 'api_health',
+          target: 'demo-sheet',
+          latency_ms: Math.max(0, Date.now() - sheetStart),
+          status_code: statusCode,
+          session_id: userData.user.id,
+          meta,
+        });
+      } catch (telemetryErr) {
+        console.error('Failed to log demo-sheet telemetry:', telemetryErr);
+      }
+    };
 
     let upstreamResponse: globalThis.Response;
     try {
@@ -105,6 +123,7 @@ export async function GET(request: Request) {
       });
     } catch (fetchErr) {
       console.error('Failed to reach n8n sales sheet webhook:', fetchErr);
+      await logSheetTelemetry(502, { ok: false, code: 'UPSTREAM_UNREACHABLE' });
       return Response.json(
         {
           error: 'Could not reach the live demo spreadsheet service right now.',
@@ -120,6 +139,7 @@ export async function GET(request: Request) {
     const rawText = await upstreamResponse.text();
     if (!upstreamResponse.ok) {
       console.error(`n8n sales sheet webhook HTTP ${upstreamResponse.status}:`, rawText);
+      await logSheetTelemetry(upstreamResponse.status, { ok: false, code: 'UPSTREAM_ERROR' });
       return Response.json(
         {
           error: `Spreadsheet service returned status ${upstreamResponse.status}.`,
@@ -137,6 +157,7 @@ export async function GET(request: Request) {
       parsed = rawText ? JSON.parse(rawText) : {};
     } catch (parseErr) {
       console.error('Invalid JSON from n8n sales sheet webhook:', parseErr);
+      await logSheetTelemetry(502, { ok: false, code: 'INVALID_JSON' });
       return Response.json(
         {
           error: 'Spreadsheet service returned invalid JSON.',
@@ -149,6 +170,7 @@ export async function GET(request: Request) {
       );
     }
 
+    await logSheetTelemetry(upstreamResponse.status, { ok: true });
     const normalized = normalizeSheetPayload(parsed);
     return Response.json(normalized);
   } catch (err) {
