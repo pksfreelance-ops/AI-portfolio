@@ -260,27 +260,28 @@ export const projects: ProjectItem[] = [
   {
     id: "application-confirmation-email",
     title: "Automated Application Confirmation Email Pipeline",
-    subtitle: "Instant Form Intake, Branded HTML Receipt & Resilient Gmail Dispatch",
+    subtitle: "Public AI Automation Scope Form & Instant Gmail OAuth2 Dispatch",
     category: "Basic Automation",
     complexity: "Starter",
-    shortDescription: "Zero-touch onboarding workflow triggered by n8n Form submissions that renders a responsive HTML confirmation email and dispatches via Gmail OAuth2 with 3x automatic retries.",
-    fullDescription: "Built for agencies, academies, and client service portals to eliminate manual acknowledgment emails. When an applicant submits a request via the hosted n8n Form Trigger, the workflow maps applicant metadata into a responsive HTML email template and delivers it immediately through Gmail OAuth2 configured with 3x automatic retry-on-fail resilience.",
+    shortDescription: "Zero-touch scope intake workflow triggered by a live public n8n Form (AI Automation Scope Form) that formats structured business details into a responsive HTML email and dispatches via Gmail OAuth2 with 3x automatic retries.",
+    fullDescription: "Built for client discovery and automation scoping (workflow dvJX4sJGXuevdR3e). Prospects submit Full Name, Email Address, Company Name, Industry, AI Automation Scope, Target Timeline, and Phone/WhatsApp through the live hosted n8n Form. The pipeline maps every field into a branded HTML inquiry email with Reply-To set to the applicant and delivers it via Gmail OAuth2 configured with 3x automatic retry-on-fail resilience.",
     image: "https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=1200&q=80",
     featured: true,
+    liveUrl: "https://guss006.app.n8n.cloud/form/9ec8217d-b938-4e05-95fa-238ac53c3598",
     metrics: [
-      { label: "Trigger", value: "n8n Form Submission" },
+      { label: "Trigger", value: "Live n8n Form" },
       { label: "Delivery Auth", value: "Gmail OAuth2" },
       { label: "Retry Policy", value: "3x Auto-Retry" },
       { label: "Nodes", value: "2 Core Nodes" }
     ],
     tools: ["n8n Form Trigger", "HTML Email Template", "Gmail OAuth2", "Retry On Fail (3x)", "n8n Expressions"],
     highlights: [
-      "Hosted public intake form capturing name, email, phone, position & message",
-      "Dynamic HTML email body injecting applicant details cleanly by expression",
-      "Secure Gmail OAuth2 delivery with 3x retry-on-fail reliability",
-      "Clean 2-node starter architecture deployable in minutes for any team"
+      "Live public AI Automation Scope Form capturing name, email, company, industry, scope, timeline & phone",
+      "Dynamic HTML email body injecting structured inquiry details with automatic Reply-To header",
+      "Secure Gmail OAuth2 delivery to pksfreelance@gmail.com with 3x retry-on-fail reliability",
+      "Published 2-node production workflow (dvJX4sJGXuevdR3e) ready for instant live submissions"
     ],
-    workflowDetails: "n8n Form Trigger -> Map Applicant Name & Email -> Render Branded HTML Confirmation Template -> Gmail OAuth2 Send (Retry On Fail: 3x)."
+    workflowDetails: "AI Automation Scope Form (n8n Form Trigger) -> Map Name, Email, Company, Industry, Timeline & Scope -> Send Scope Email to PKS (Gmail OAuth2, Retry On Fail: 3x)."
   },
   {
     id: "youtube-to-linkedin-autoposter",

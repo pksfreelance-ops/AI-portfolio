@@ -5,17 +5,26 @@ import { personalInfo } from '../data';
 import { getIcon } from '../utils/icons';
 import { submitContactInquiry } from '../lib/supabase';
 
+const CONTACT_TRANSMIT_WEBHOOK_URL = 'https://guss006.app.n8n.cloud/webhook/website-contact-transmit';
+
+const initialFormState = {
+  name: '',
+  email: '',
+  company: '',
+  phone: '',
+  subject: 'AI Agent & Automation Project',
+  budget: '$1,000 - $3,000',
+  timeline: 'Immediate',
+  message: '',
+};
+
 export const Contact: React.FC = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: 'AI Agent & Automation Project',
-    message: '',
-  });
+  const [formData, setFormData] = useState(initialFormState);
 
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const validate = () => {
@@ -44,9 +53,38 @@ export const Contact: React.FC = () => {
     if (!validate()) return;
 
     setLoading(true);
+    setSubmitError(null);
 
     try {
-      await submitContactInquiry(formData);
+      const response = await fetch(CONTACT_TRANSMIT_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          company: formData.company.trim() || undefined,
+          phone: formData.phone.trim() || undefined,
+          subject: formData.subject,
+          budget: formData.budget || undefined,
+          timeline: formData.timeline || undefined,
+          message: formData.message.trim(),
+        }),
+      });
+
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || (payload && payload.ok === false)) {
+        const msg = payload?.message || payload?.error || `Transmission failed (HTTP ${response.status})`;
+        throw new Error(msg);
+      }
+
+      // Best-effort log to Supabase without blocking confirmed email delivery
+      submitContactInquiry({
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        subject: formData.subject,
+        message: formData.message.trim(),
+      }).catch((err) => console.warn('Supabase contact log warning:', err));
+
       setSubmitted(true);
 
       // Trigger celebratory confetti burst
@@ -57,9 +95,12 @@ export const Contact: React.FC = () => {
         colors: ['#059669', '#10B981', '#047857', '#34D399'],
       });
     } catch (err) {
-      console.error('Submission error:', err);
-      // Even if database has network glitch, show success with fallback mailto option
-      setSubmitted(true);
+      console.error('Transmission error:', err);
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Could not transmit message right now. Please try again or email directly.'
+      );
     } finally {
       setLoading(false);
     }
@@ -221,7 +262,8 @@ export const Contact: React.FC = () => {
                   <button
                     onClick={() => {
                       setSubmitted(false);
-                      setFormData({ name: '', email: '', subject: 'AI Agent & Automation Project', message: '' });
+                      setSubmitError(null);
+                      setFormData(initialFormState);
                     }}
                     className="px-6 py-2.5 rounded-xl glass-panel text-[#0F2419] dark:text-slate-300 text-xs font-mono"
                   >
@@ -240,53 +282,118 @@ export const Contact: React.FC = () => {
                   </p>
                 </div>
 
-                {/* Name Field */}
-                <div>
-                  <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-2 uppercase">
-                    Your Name *
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="e.g. Tanvir Ahmed"
-                    className="w-full px-4 py-3.5 rounded-2xl glass-panel bg-white/80 dark:bg-slate-900/60 border border-emerald-900/15 dark:border-white/10 text-[#0F2419] dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-1 focus:ring-emerald-600 dark:focus:ring-emerald-400 transition-all"
-                  />
-                  {errors.name && <p className="text-xs text-rose-600 dark:text-rose-400 font-mono mt-1">{errors.name}</p>}
+                {/* Name & Email Row */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-2 uppercase">
+                      Your Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="e.g. Alex Rahman"
+                      className="w-full px-4 py-3.5 rounded-2xl glass-panel bg-white/80 dark:bg-slate-900/60 border border-emerald-900/15 dark:border-white/10 text-[#0F2419] dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-1 focus:ring-emerald-600 dark:focus:ring-emerald-400 transition-all"
+                    />
+                    {errors.name && <p className="text-xs text-rose-600 dark:text-rose-400 font-mono mt-1">{errors.name}</p>}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-2 uppercase">
+                      Your Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      placeholder="e.g. founder@company.com"
+                      className="w-full px-4 py-3.5 rounded-2xl glass-panel bg-white/80 dark:bg-slate-900/60 border border-emerald-900/15 dark:border-white/10 text-[#0F2419] dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-1 focus:ring-emerald-600 dark:focus:ring-emerald-400 transition-all"
+                    />
+                    {errors.email && <p className="text-xs text-rose-600 dark:text-rose-400 font-mono mt-1">{errors.email}</p>}
+                  </div>
                 </div>
 
-                {/* Email Field */}
-                <div>
-                  <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-2 uppercase">
-                    Your Email Address *
-                  </label>
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="e.g. client@company.com"
-                    className="w-full px-4 py-3.5 rounded-2xl glass-panel bg-white/80 dark:bg-slate-900/60 border border-emerald-900/15 dark:border-white/10 text-[#0F2419] dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-1 focus:ring-emerald-600 dark:focus:ring-emerald-400 transition-all"
-                  />
-                  {errors.email && <p className="text-xs text-rose-600 dark:text-rose-400 font-mono mt-1">{errors.email}</p>}
+                {/* Company & Phone Row */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-2 uppercase">
+                      Company / Business
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.company}
+                      onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                      placeholder="e.g. Northstar Retail"
+                      className="w-full px-4 py-3.5 rounded-2xl glass-panel bg-white/80 dark:bg-slate-900/60 border border-emerald-900/15 dark:border-white/10 text-[#0F2419] dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-1 focus:ring-emerald-600 dark:focus:ring-emerald-400 transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-2 uppercase">
+                      Phone / WhatsApp
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      placeholder="e.g. +880 1700 000000"
+                      className="w-full px-4 py-3.5 rounded-2xl glass-panel bg-white/80 dark:bg-slate-900/60 border border-emerald-900/15 dark:border-white/10 text-[#0F2419] dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-1 focus:ring-emerald-600 dark:focus:ring-emerald-400 transition-all"
+                    />
+                  </div>
                 </div>
 
-                {/* Subject Selector */}
-                <div>
-                  <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-2 uppercase">
-                    Project Type / Subject
-                  </label>
-                  <select
-                    value={formData.subject}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full px-4 py-3.5 rounded-2xl glass-panel bg-white/80 dark:bg-slate-900/80 border border-emerald-900/15 dark:border-white/10 text-[#0F2419] dark:text-white text-sm focus:outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-1 focus:ring-emerald-600 dark:focus:ring-emerald-400 transition-all"
-                  >
-                    <option value="AI Agent & Automation Project">AI Agent &amp; LangChain Workflow</option>
-                    <option value="WhatsApp Business Automation">WhatsApp Business Automation (WaSenderAPI)</option>
-                    <option value="Facebook Messenger Sales Bot">Facebook Messenger Sales Bot</option>
-                    <option value="Telegram Automation / Voice AI">Telegram Automation / Voice AI</option>
-                    <option value="SaaS Backend / Full-Stack Web App">SaaS Backend / Full-Stack Web App</option>
-                    <option value="Consulting & Workflow Audit">General Consulting &amp; Audit</option>
-                  </select>
+                {/* Subject, Budget & Timeline */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="sm:col-span-1">
+                    <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-2 uppercase">
+                      Project Type
+                    </label>
+                    <select
+                      value={formData.subject}
+                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                      className="w-full px-4 py-3.5 rounded-2xl glass-panel bg-white/80 dark:bg-slate-900/80 border border-emerald-900/15 dark:border-white/10 text-[#0F2419] dark:text-white text-sm focus:outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-1 focus:ring-emerald-600 dark:focus:ring-emerald-400 transition-all"
+                    >
+                      <option value="AI Agent & Automation Project">AI Agent &amp; LangChain Workflow</option>
+                      <option value="AI Customer Support Automation">AI Customer Support Automation</option>
+                      <option value="WhatsApp Business Automation">WhatsApp Business Automation (WaSenderAPI)</option>
+                      <option value="Facebook Messenger Sales Bot">Facebook Messenger Sales Bot</option>
+                      <option value="Telegram Automation / Voice AI">Telegram Automation / Voice AI</option>
+                      <option value="SaaS Backend / Full-Stack Web App">SaaS Backend / Full-Stack Web App</option>
+                      <option value="Consulting & Workflow Audit">General Consulting &amp; Audit</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-2 uppercase">
+                      Budget Range
+                    </label>
+                    <select
+                      value={formData.budget}
+                      onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                      className="w-full px-4 py-3.5 rounded-2xl glass-panel bg-white/80 dark:bg-slate-900/80 border border-emerald-900/15 dark:border-white/10 text-[#0F2419] dark:text-white text-sm focus:outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-1 focus:ring-emerald-600 dark:focus:ring-emerald-400 transition-all"
+                    >
+                      <option value="Under $1,000">Under $1,000</option>
+                      <option value="$1,000 - $3,000">$1,000 - $3,000</option>
+                      <option value="$3,000 - $5,000">$3,000 - $5,000</option>
+                      <option value="$5,000+">$5,000+</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-2 uppercase">
+                      Timeline
+                    </label>
+                    <select
+                      value={formData.timeline}
+                      onChange={(e) => setFormData({ ...formData, timeline: e.target.value })}
+                      className="w-full px-4 py-3.5 rounded-2xl glass-panel bg-white/80 dark:bg-slate-900/80 border border-emerald-900/15 dark:border-white/10 text-[#0F2419] dark:text-white text-sm focus:outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-1 focus:ring-emerald-600 dark:focus:ring-emerald-400 transition-all"
+                    >
+                      <option value="Immediate">Immediate</option>
+                      <option value="1 - 2 Weeks">1 - 2 Weeks</option>
+                      <option value="1 - 3 Months">1 - 3 Months</option>
+                      <option value="Flexible">Flexible</option>
+                    </select>
+                  </div>
                 </div>
 
                 {/* Message Field */}
@@ -303,6 +410,12 @@ export const Contact: React.FC = () => {
                   />
                   {errors.message && <p className="text-xs text-rose-600 dark:text-rose-400 font-mono mt-1">{errors.message}</p>}
                 </div>
+
+                {submitError && (
+                  <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-mono">
+                    {submitError}
+                  </div>
+                )}
 
                 {/* Submit Button */}
                 <button

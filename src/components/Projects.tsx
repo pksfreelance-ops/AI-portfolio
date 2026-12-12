@@ -180,6 +180,21 @@ const ProjectCard: React.FC<{
             </button>
           )}
 
+          {/* Live Public Form / External Endpoint CTA */}
+          {!project.demoAvailable && project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full mb-4 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white font-mono text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-emerald-700/20 hover:opacity-95 transition-opacity cursor-pointer"
+            >
+              {getIcon('ExternalLink', { size: 14 })}
+              <span>Open Live Scope Form</span>
+              {getIcon('ArrowRight', { size: 14 })}
+            </a>
+          )}
+
           {/* Tools & Arrow Button */}
           <div className="pt-4 border-t border-emerald-900/10 dark:border-white/5 flex items-center justify-between">
             <div className="flex flex-wrap gap-1.5 max-w-[75%]">
@@ -646,6 +661,18 @@ export const Projects: React.FC = () => {
                         : 'Launch Live AI Demo (5 Free SMS)'}
                     </span>
                   </button>
+                )}
+
+                {activeModalProject.liveUrl && (
+                  <a
+                    href={activeModalProject.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 font-bold text-sm text-white shadow-lg shadow-emerald-700/20 flex items-center gap-2 hover:opacity-95 transition-opacity"
+                  >
+                    {getIcon('ExternalLink', { size: 16 })}
+                    <span>Open Live Scope Form</span>
+                  </a>
                 )}
 
                 <a
