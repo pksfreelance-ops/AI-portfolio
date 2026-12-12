@@ -4,6 +4,7 @@ import confetti from 'canvas-confetti';
 import { personalInfo } from '../data';
 import { getIcon } from '../utils/icons';
 import { submitContactInquiry } from '../lib/supabase';
+import { trackTelemetry } from '../lib/telemetry';
 
 const CONTACT_TRANSMIT_WEBHOOK_URL = 'https://guss006.app.n8n.cloud/webhook/website-contact-transmit';
 
@@ -54,6 +55,7 @@ export const Contact: React.FC = () => {
 
     setLoading(true);
     setSubmitError(null);
+    const startedAt = performance.now();
 
     try {
       const response = await fetch(CONTACT_TRANSMIT_WEBHOOK_URL, {
@@ -86,6 +88,12 @@ export const Contact: React.FC = () => {
       }).catch((err) => console.warn('Supabase contact log warning:', err));
 
       setSubmitted(true);
+      trackTelemetry({
+        eventType: 'contact_submit',
+        target: formData.subject,
+        latencyMs: Math.round(performance.now() - startedAt),
+        statusCode: 200,
+      });
 
       // Trigger celebratory confetti burst
       confetti({

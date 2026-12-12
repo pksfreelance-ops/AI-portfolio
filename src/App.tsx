@@ -21,6 +21,7 @@ import { AuthModal } from './components/AuthModal';
 import { DoctorChatbotDemo } from './components/DoctorChatbotDemo';
 import { AdminDashboardModal } from './components/AdminDashboardModal';
 import { useLenis } from './hooks/useLenis';
+import { trackTelemetry } from './lib/telemetry';
 
 export const App: React.FC = () => {
   const [preloaderComplete, setPreloaderComplete] = useState(false);
@@ -36,6 +37,14 @@ export const App: React.FC = () => {
 
   // Initialize Lenis smooth scroll
   useLenis();
+
+  // Track initial page view once
+  useEffect(() => {
+    trackTelemetry({
+      eventType: 'page_view',
+      target: typeof window !== 'undefined' ? window.location.pathname || '/' : '/',
+    });
+  }, []);
 
   // Apply dark/light class to root and persist in localStorage
   useEffect(() => {

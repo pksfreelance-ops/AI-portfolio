@@ -8,6 +8,7 @@ import {
 } from '../data';
 import { getIcon } from '../utils/icons';
 import { useAuth } from '../contexts/AuthContext';
+import { trackTelemetry } from '../lib/telemetry';
 
 const DEFAULT_VISIBLE_PROJECTS = 9;
 
@@ -233,6 +234,15 @@ export const Projects: React.FC = () => {
   const [activeModalProject, setActiveModalProject] = useState<ProjectItem | null>(null);
   const { user, openAuthModal, openDemoModal } = useAuth();
 
+  const handleOpenProjectModal = (project: ProjectItem) => {
+    setActiveModalProject(project);
+    trackTelemetry({
+      eventType: 'project_open',
+      target: project.id,
+      meta: { category: project.category },
+    });
+  };
+
   useEffect(() => {
     if (!activeModalProject) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -403,7 +413,7 @@ export const Projects: React.FC = () => {
           {featuredProjects.map((proj) => (
             <div
               key={proj.id}
-              onClick={() => setActiveModalProject(proj)}
+              onClick={() => handleOpenProjectModal(proj)}
               className="w-[300px] sm:w-[380px] shrink-0 snap-start rounded-3xl p-5 bg-white/85 dark:bg-slate-900/70 backdrop-blur-md border border-emerald-900/10 dark:border-emerald-500/20 hover:border-emerald-600/45 dark:hover:border-emerald-400/50 cursor-pointer group transition-all duration-300 shadow-sm hover:shadow-xl hover:shadow-emerald-900/10 dark:hover:shadow-glow-neon"
             >
               <div className="relative h-44 rounded-2xl overflow-hidden mb-4">
@@ -478,7 +488,7 @@ export const Projects: React.FC = () => {
             <ProjectCard
               key={project.id}
               project={project}
-              onOpenModal={setActiveModalProject}
+              onOpenModal={handleOpenProjectModal}
               onOpenDemo={openDemoModal}
             />
           ))}

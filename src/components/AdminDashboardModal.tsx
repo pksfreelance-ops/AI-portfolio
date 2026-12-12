@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import { getIcon } from '../utils/icons';
+import { AdminAnalyticsPanel, type AdminAnalyticsData } from './AdminAnalyticsPanel';
 
 interface AdminUserRow {
   id: string;
@@ -30,7 +31,9 @@ interface AdminInquiryRow {
 
 export const AdminDashboardModal: React.FC = () => {
   const { isAdmin, isAdminModalOpen, closeAdminModal, session, refreshAccount } = useAuth();
-  const [activeTab, setActiveTab] = useState<'users' | 'inquiries'>('users');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'users' | 'inquiries'>('analytics');
+  const [range, setRange] = useState<'24h' | '7d'>('24h');
+  const [analytics, setAnalytics] = useState<AdminAnalyticsData | null>(null);
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [inquiries, setInquiries] = useState<AdminInquiryRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -43,7 +46,7 @@ export const AdminDashboardModal: React.FC = () => {
     setErrorMsg('');
 
     try {
-      const res = await fetch('/api/admin', {
+      const res = await fetch(`/api/admin?range=${range}`, {
         headers: {
           Authorization: `Bearer ${session.access_token}`,
         },
@@ -53,13 +56,14 @@ export const AdminDashboardModal: React.FC = () => {
 
       setUsers(data.users || []);
       setInquiries(data.inquiries || []);
+      setAnalytics(data.analytics || null);
     } catch (err: any) {
       console.error('Admin fetch error:', err);
       setErrorMsg(err.message || 'Unable to load admin records.');
     } finally {
       setLoading(false);
     }
-  }, [session?.access_token, isAdmin]);
+  }, [session?.access_token, isAdmin, range]);
 
   useEffect(() => {
     if (isAdminModalOpen && isAdmin) {
@@ -215,7 +219,19 @@ export const AdminDashboardModal: React.FC = () => {
 
           {/* Summary Bar + Tabs */}
           <div className="px-6 py-4 border-b border-emerald-900/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setActiveTab('analytics')}
+                className={`px-4 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 cursor-pointer transition-all ${
+                  activeTab === 'analytics'
+                    ? 'bg-gradient-to-r from-emerald-700 to-teal-600 text-white shadow'
+                    : 'bg-[#F4F7F0] dark:bg-white/5 border border-emerald-900/10 dark:border-white/10 text-slate-600 hover:text-[#0F2419] dark:text-slate-400 dark:hover:text-white'
+                }`}
+              >
+                {getIcon('Activity', { size: 14 })}
+                <span>Performance</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('users')}
@@ -251,7 +267,14 @@ export const AdminDashboardModal: React.FC = () => {
               </div>
             )}
 
-            {loading && users.length === 0 ? (
+            {activeTab === 'analytics' ? (
+              <AdminAnalyticsPanel
+                analytics={analytics}
+                range={range}
+                onRangeChange={setRange}
+                loading={loading}
+              />
+            ) : loading && users.length === 0 ? (
               <div className="py-16 text-center text-sm font-mono text-slate-600 dark:text-slate-400">
                 Loading admin records...
               </div>
